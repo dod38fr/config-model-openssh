@@ -8,6 +8,7 @@ class:
       to specify port forwarding in a ssh configuration.
     copyright:
     - 2009-2018 Dominique Dumont
+    gist: '{port}:{host}:{hostport}'
     element:
       __element_order:
       - ipv6
