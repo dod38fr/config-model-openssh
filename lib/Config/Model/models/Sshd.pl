@@ -1,5 +1,7 @@
 use strict;
 use warnings;
+use v5.20;
+use utf8;
 
 return [
   {
@@ -102,6 +104,17 @@ logout. The default is B<yes>',
           'yes'
         ]
       },
+      'GSSAPIDelegateCredentials',
+      {
+        'description' => 'Accept delegated credentials on the server side. The default is B<yes>',
+        'type' => 'leaf',
+        'upstream_default' => 'yes',
+        'value_type' => 'boolean',
+        'write_as' => [
+          'no',
+          'yes'
+        ]
+      },
       'GSSAPIKeyExchange',
       {
         'description' => 'Specifies whether key exchange based on GSSAPI is allowed. GSSAPI key exchange
@@ -154,8 +167,8 @@ gss-group14-sha256-, gss-group16-sha512-, gss-nistp256-sha256-,
 gss-curve25519-sha256-
 
 The default is \'\'gss-group14-sha256-, gss-group16-sha512-,
-gss-nistp256-sha256-, gss-curve25519-sha256-, gss-gex-sha1-,
-gss-group14-sha1-\'\' This option only applies to connections using GSSAPI.',
+gss-nistp256-sha256-, gss-curve25519-sha256-\'\' This option only applies to
+connections using GSSAPI.',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
@@ -199,10 +212,12 @@ for this option is: ssh-ed25519-cert-v01@openssh.com,
 ecdsa-sha2-nistp256-cert-v01@openssh.com,
 ecdsa-sha2-nistp384-cert-v01@openssh.com,
 ecdsa-sha2-nistp521-cert-v01@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com,
-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com,
-rsa-sha2-256-cert-v01@openssh.com, ssh-ed25519, ecdsa-sha2-nistp256,
-ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, sk-ssh-ed25519@openssh.com,
-sk-ecdsa-sha2-nistp256@openssh.com, rsa-sha2-512, rsa-sha2-256
+sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
+rsa-sha2-512-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com,
+ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521,
+sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp256@openssh.com, rsa-sha2-512, rsa-sha2-256
 
 The list of available signature algorithms may also be obtained using Qq ssh -Q
 HostKeyAlgorithms .',
@@ -424,15 +439,14 @@ B<X11Forwarding> and B<X11UseLocalhost>',
       {
         'description' => 'Specifies the maximum number of concurrent unauthenticated connections to the
 SSH daemon. Additional connections will be dropped until authentication
-succeeds or the B<LoginGraceTime> expires for a connection. The default is
-10:30:100.
+succeeds or the B<LoginGraceTime> expires for a connection.
 
 Alternatively, random early drop can be enabled by specifying the three colon
-separated values start:rate:full (e.g. "10:30:60"). L<sshd(8)> will refuse
-connection attempts with a probability of rate/100 (30%) if there are currently
-start (10) unauthenticated connections. The probability increases linearly and
-all connection attempts are refused if the number of unauthenticated
-connections reaches full (60).',
+separated values start:rate:full (e.g. "10:30:60"). The default is 10:30:100.
+L<sshd(8)> will refuse connection attempts with a probability of rate/100 (30%)
+if there are currently start (10) unauthenticated connections. The probability
+increases linearly and all connection attempts are refused if the number of
+unauthenticated connections reaches full (60).',
         'type' => 'leaf',
         'upstream_default' => '10',
         'value_type' => 'uniline'
@@ -502,27 +516,29 @@ arguments, e.g. Qq crash:2m .
 B<crash:duration> Specifies how long to refuse clients that cause a crash of
 L<sshd(8)>(default:90s). B<authfail:duration> Specifies how long to refuse
 clients that disconnect after making one or more unsuccessful authentication
-attempts (default: 5s). B<refuseconnection:duration> Specifies how long to
-refuse clients that were administratively prohibited connection via the
-B<RefuseConnection> option (default: 10s). B<noauth:duration> Specifies how
-long to refuse clients that disconnect without attempting authentication
-(default: 1s). This timeout should be used cautiously otherwise it may penalise
-legitimate scanning tools such as ssh-keyscan1. B<grace-exceeded:duration>
-Specifies how long to refuse clients that fail to authenticate after
-B<LoginGraceTime> (default: 10s). B<max:duration> Specifies the maximum time a
-particular source address range will be refused access for (default: 10m).
-Repeated penalties will accumulate up to this maximum. B<min:duration>
-Specifies the minimum penalty that must accrue before enforcement begins
-(default: 15s). B<max-sources4:number , max-sources6:number> Specifies the
-maximum number of client IPv4 and IPv6 address ranges to track for penalties
-(default: 65536 for both). B<overflow:mode> Controls how the server behaves
-when B<max-sources4> or B<max-sources6> is exceeded. There are two operating
-modes: B<deny-all> which denies all incoming connections other than those
-exempted via B<PerSourcePenaltyExemptList> until a penalty expires, and
-B<permissive> which allows new connections by removing existing penalties early
-(default: permissive). Note that client penalties below the B<min> threshold
-count against the total number of tracked penalties. IPv4 and IPv6 addresses
-are tracked separately, so an overflow in one will not affect the other.
+attempts (default: 5s). B<invaliduser:duration> Specifies how long to refuse
+clients that attempt to log in with an invalid user (default: 5s).
+B<refuseconnection:duration> Specifies how long to refuse clients that were
+administratively prohibited connection via the B<RefuseConnection> option
+(default: 10s). B<noauth:duration> Specifies how long to refuse clients that
+disconnect without attempting authentication (default: 1s). This timeout should
+be used cautiously otherwise it may penalise legitimate scanning tools such as
+ssh-keyscan1. B<grace-exceeded:duration> Specifies how long to refuse clients
+that fail to authenticate after B<LoginGraceTime> (default: 10s).
+B<max:duration> Specifies the maximum time a particular source address range
+will be refused access for (default: 10m). Repeated penalties will accumulate
+up to this maximum. B<min:duration> Specifies the minimum penalty that must
+accrue before enforcement begins (default: 15s). B<max-sources4:number ,
+max-sources6:number> Specifies the maximum number of client IPv4 and IPv6
+address ranges to track for penalties (default: 65536 for both).
+B<overflow:mode> Controls how the server behaves when B<max-sources4> or
+B<max-sources6> is exceeded. There are two operating modes: B<deny-all> which
+denies all incoming connections other than those exempted via
+B<PerSourcePenaltyExemptList> until a penalty expires, and B<permissive> which
+allows new connections by removing existing penalties early (default:
+permissive). Note that client penalties below the B<min> threshold count
+against the total number of tracked penalties. IPv4 and IPv6 addresses are
+tracked separately, so an overflow in one will not affect the other.
 B<overflow6:mode> Allows specifying a different overflow mode for IPv6
 addresses. The default it to use the same overflow mode as was specified for
 IPv4.',
@@ -755,7 +771,7 @@ one. The default is /usr/bin/xauth',
         'value_type' => 'uniline'
       }
     ],
-    'generated_by' => 'parse-man.pl from sshd_system  10.2p1 doc',
+    'generated_by' => 'parse-man.pl from sshd_system  10.3p1 doc',
     'include' => [
       'Sshd::MatchElement'
     ],
@@ -772,4 +788,3 @@ one. The default is /usr/bin/xauth',
   }
 ]
 ;
-

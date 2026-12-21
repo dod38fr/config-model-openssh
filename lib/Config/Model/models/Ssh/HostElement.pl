@@ -1,5 +1,7 @@
 use strict;
 use warnings;
+use v5.20;
+use utf8;
 
 return [
   {
@@ -666,8 +668,8 @@ gss-group14-sha256-, gss-group16-sha512-, gss-nistp256-sha256-,
 gss-curve25519-sha256-
 
 The default is \'\'gss-group14-sha256-, gss-group16-sha512-,
-gss-nistp256-sha256-, gss-curve25519-sha256-, gss-gex-sha1-,
-gss-group14-sha1-\'\' This option only applies to connections using GSSAPI.',
+gss-nistp256-sha256-, gss-curve25519-sha256-\'\' This option only applies to
+connections using GSSAPI.',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
@@ -703,10 +705,12 @@ The default for this option is: ssh-ed25519-cert-v01@openssh.com,
 ecdsa-sha2-nistp256-cert-v01@openssh.com,
 ecdsa-sha2-nistp384-cert-v01@openssh.com,
 ecdsa-sha2-nistp521-cert-v01@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com,
-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com,
-rsa-sha2-256-cert-v01@openssh.com, ssh-ed25519, ecdsa-sha2-nistp256,
-ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, sk-ssh-ed25519@openssh.com,
-sk-ecdsa-sha2-nistp256@openssh.com, rsa-sha2-512, rsa-sha2-256
+sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
+rsa-sha2-512-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com,
+ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521,
+sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp256@openssh.com, rsa-sha2-512, rsa-sha2-256
 
 The -B<Q> option of L<ssh(1)> may be used to list supported signature
 algorithms. This was formerly named HostbasedKeyTypes.',
@@ -744,10 +748,13 @@ be placed at the head of the default set. The default for this option is:
 ssh-ed25519-cert-v01@openssh.com, ecdsa-sha2-nistp256-cert-v01@openssh.com,
 ecdsa-sha2-nistp384-cert-v01@openssh.com,
 ecdsa-sha2-nistp521-cert-v01@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com,
-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com,
-rsa-sha2-256-cert-v01@openssh.com, ssh-ed25519, ecdsa-sha2-nistp256,
-ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, sk-ecdsa-sha2-nistp256@openssh.com,
-sk-ssh-ed25519@openssh.com, rsa-sha2-512, rsa-sha2-256
+sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
+rsa-sha2-512-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com,
+ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521,
+sk-ecdsa-sha2-nistp256@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp256@openssh.comsk-ssh-ed25519@openssh.com,
+rsa-sha2-512, rsa-sha2-256
 
 If hostkeys are known for the destination host then this default is modified to
 prefer their algorithms.
@@ -1269,10 +1276,12 @@ of the default set. The default for this option is:
 ssh-ed25519-cert-v01@openssh.com, ecdsa-sha2-nistp256-cert-v01@openssh.com,
 ecdsa-sha2-nistp384-cert-v01@openssh.com,
 ecdsa-sha2-nistp521-cert-v01@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com,
-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com,
-rsa-sha2-256-cert-v01@openssh.com, ssh-ed25519, ecdsa-sha2-nistp256,
-ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, sk-ssh-ed25519@openssh.com,
-sk-ecdsa-sha2-nistp256@openssh.com, rsa-sha2-512, rsa-sha2-256
+sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
+rsa-sha2-512-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com,
+ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521,
+sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp256@openssh.com, rsa-sha2-512, rsa-sha2-256
 
 The list of available signature algorithms may also be obtained using Qq ssh -Q
 PubkeyAcceptedAlgorithms .',
@@ -1804,10 +1813,9 @@ The default, equivalent to B<yes> is to enable all warnings.',
         'value_type' => 'uniline'
       }
     ],
-    'generated_by' => 'parse-man.pl from ssh_system  10.2p1 doc',
+    'generated_by' => 'parse-man.pl from ssh_system  10.3p1 doc',
     'license' => 'LGPL2',
     'name' => 'Ssh::HostElement'
   }
 ]
 ;
-

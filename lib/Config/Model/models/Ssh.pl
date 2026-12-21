@@ -1,5 +1,7 @@
 use strict;
 use warnings;
+use v5.20;
+use utf8;
 
 return [
   {
@@ -109,7 +111,7 @@ flag.',
         'type' => 'hash'
       }
     ],
-    'generated_by' => 'parse-man.pl from ssh_system  10.2p1 doc',
+    'generated_by' => 'parse-man.pl from ssh_system  10.3p1 doc',
     'include' => [
       'Ssh::HostElement'
     ],
@@ -125,4 +127,3 @@ flag.',
   }
 ]
 ;
-

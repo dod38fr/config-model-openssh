@@ -1,5 +1,7 @@
 use strict;
 use warnings;
+use v5.20;
+use utf8;
 
 return [
   {
@@ -57,8 +59,7 @@ also denied shell access, as they can always install their own forwarders.',
 spaces. If specified, login is allowed only for users whose primary group or
 supplementary group list matches one of the patterns. Only group names are
 valid; a numerical group ID is not recognized. By default, login is allowed for
-all groups. The allow/deny groups directives are processed in the following
-order: B<DenyGroups> B<AllowGroups>
+all groups. B<AllowGroups> is not consulted for groups matched by B<DenyGroups>
 
 See PATTERNS in ssh_config5 for more information on patterns. This keyword may
 appear multiple times in B<sshd_config> with each instance appending to the
@@ -116,8 +117,8 @@ the patterns. Only user names are valid; a numerical user ID is not recognized.
 By default, login is allowed for all users. If the pattern takes the form
 USER@HOST then USER and HOST are separately checked, restricting logins to
 particular users from particular hosts. HOST criteria may additionally contain
-addresses to match in CIDR address/masklen format. The allow/deny users
-directives are processed in the following order: B<DenyUsers> B<AllowUsers>
+addresses to match in CIDR address/masklen format. B<AllowUsers> is not
+consulted for users matched by B<DenyUsers>
 
 See PATTERNS in ssh_config5 for more information on patterns. This keyword may
 appear multiple times in B<sshd_config> with each instance appending to the
@@ -172,7 +173,7 @@ The program should produce on standard output zero or more lines of
 authorized_keys output (see B<AUTHORIZED_KEYS> in L<sshd(8)>).
 B<AuthorizedKeysCommand> is tried after the usual B<AuthorizedKeysFile> files
 and will not be executed if a matching key is found there. By default, no
-B<AuthorizedKeysCommand> is run.',
+B<AuthorizedKeysCommand> is run. This command is only executed for valid users.',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
@@ -198,7 +199,8 @@ the tokens described in the I<TOKENS> section. After expansion,
 B<AuthorizedKeysFile> is taken to be an absolute path or one relative to the
 user\'s home directory. Multiple files may be listed, separated by whitespace.
 Alternately this option may be set to B<none> to skip checking for user keys in
-files. The default is Qq .ssh/authorized_keys .ssh/authorized_keys2 .',
+files. The default is Qq .ssh/authorized_keys .ssh/authorized_keys2 . These
+files are only checked for valid users.',
         'migrate_values_from' => '- AuthorizedKeysFile2',
         'type' => 'list'
       },
@@ -215,7 +217,8 @@ The program should produce on standard output zero or more lines of
 B<AuthorizedPrincipalsFile> output. If either B<AuthorizedPrincipalsCommand> or
 B<AuthorizedPrincipalsFile> is specified, then certificates offered by the
 client for authentication must contain a principal that is listed. By default,
-no B<AuthorizedPrincipalsCommand> is run.',
+no B<AuthorizedPrincipalsCommand> is run. This command is only executed for
+valid users.',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
@@ -244,7 +247,8 @@ tokens described in the I<TOKENS> section. After expansion,
 B<AuthorizedPrincipalsFile> is taken to be an absolute path or one relative to
 the user\'s home directory. The default is B<none> i.e. not to use a principals
 file - in this case, the username of the user must appear in a certificate\'s
-principals list for it to be accepted.
+principals list for it to be accepted. This file is only checked for valid
+users.
 
 Note that B<AuthorizedPrincipalsFile> is only used when authentication proceeds
 using a CA listed in B<TrustedUserCAKeys> and is not consulted for
@@ -394,9 +398,8 @@ messages will not be sent to the client.',
         'description' => 'This keyword can be followed by a list of group name patterns, separated by
 spaces. Login is disallowed for users whose primary group or supplementary
 group list matches one of the patterns. Only group names are valid; a numerical
-group ID is not recognized. By default, login is allowed for all groups. The
-allow/deny groups directives are processed in the following order:
-B<DenyGroups> B<AllowGroups>
+group ID is not recognized. By default, login is allowed for all groups.
+B<AllowGroups> is not consulted for groups matched by B<DenyGroups>
 
 See PATTERNS in ssh_config5 for more information on patterns. This keyword may
 appear multiple times in B<sshd_config> with each instance appending to the
@@ -415,8 +418,8 @@ user names are valid; a numerical user ID is not recognized. By default, login
 is allowed for all users. If the pattern takes the form USER@HOST then USER and
 HOST are separately checked, restricting logins to particular users from
 particular hosts. HOST criteria may additionally contain addresses to match in
-CIDR address/masklen format. The allow/deny users directives are processed in
-the following order: B<DenyUsers> B<AllowUsers>
+CIDR address/masklen format. B<AllowUsers> is not consulted for users matched
+by B<DenyUsers>
 
 See PATTERNS in ssh_config5 for more information on patterns. This keyword may
 appear multiple times in B<sshd_config> with each instance appending to the
@@ -454,7 +457,12 @@ command, or subsystem execution. It is most useful inside a B<Match> block. The
 command originally supplied by the client is available in the
 B<SSH_ORIGINAL_COMMAND> environment variable. Specifying a command of
 B<internal-sftp> will force the use of an in-process SFTP server that requires
-no support files when used with B<ChrootDirectory> The default is B<none>',
+no support files when used with B<ChrootDirectory> The default is B<none>
+
+This directive does not limit other kinds of access that a client may request
+via their connection, such as TCP, agent, socket or X11 forwarding. If these
+are not desired, then they must be explicitly disabled, either individually via
+their respective options or all together using the B<DisableForwarding> option.',
         'type' => 'leaf',
         'upstream_default' => 'none',
         'value_type' => 'uniline'
@@ -505,10 +513,12 @@ The default for this option is: ssh-ed25519-cert-v01@openssh.com,
 ecdsa-sha2-nistp256-cert-v01@openssh.com,
 ecdsa-sha2-nistp384-cert-v01@openssh.com,
 ecdsa-sha2-nistp521-cert-v01@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com,
-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com,
-rsa-sha2-256-cert-v01@openssh.com, ssh-ed25519, ecdsa-sha2-nistp256,
-ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, sk-ssh-ed25519@openssh.com,
-sk-ecdsa-sha2-nistp256@openssh.com, rsa-sha2-512, rsa-sha2-256
+sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
+rsa-sha2-512-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com,
+ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521,
+sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp256@openssh.com, rsa-sha2-512, rsa-sha2-256
 
 The list of available signature algorithms may also be obtained using Qq ssh -Q
 HostbasedAcceptedAlgorithms . This was formerly named
@@ -699,9 +709,11 @@ The default is B<sshd>',
             'use_pam' => '- UsePAM'
           },
           'rules' => [
-            '$use_pam',
             {
-              'level' => 'normal'
+              'apply' => {
+                'level' => 'normal'
+              },
+              'when' => '$use_pam'
             }
           ]
         }
@@ -848,10 +860,12 @@ will be placed at the head of the default set. The default for this option is:
 ssh-ed25519-cert-v01@openssh.com, ecdsa-sha2-nistp256-cert-v01@openssh.com,
 ecdsa-sha2-nistp384-cert-v01@openssh.com,
 ecdsa-sha2-nistp521-cert-v01@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com,
-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com,
-rsa-sha2-256-cert-v01@openssh.com, ssh-ed25519, ecdsa-sha2-nistp256,
-ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, sk-ssh-ed25519@openssh.com,
-sk-ecdsa-sha2-nistp256@openssh.com, rsa-sha2-512, rsa-sha2-256
+sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
+rsa-sha2-512-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com,
+ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521,
+sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp256@openssh.com, rsa-sha2-512, rsa-sha2-256
 
 The list of available signature algorithms may also be obtained using Qq ssh -Q
 PubkeyAcceptedAlgorithms .',
@@ -925,8 +939,12 @@ or received and no time based rekeying is done.',
 this file will be refused for public key authentication. Note that if this file
 is not readable, then public key authentication will be refused for all users.
 Keys may be specified as a text file, listing one public key per line, or as an
-OpenSSH Key Revocation List (KRL) as generated by ssh-keygen1. For more
-information on KRLs, see the KEY REVOCATION LISTS section in ssh-keygen1.',
+OpenSSH Key Revocation List (KRL) as generated by ssh-keygen1. This file may be
+consulted for each public key authentication attempt received by L<sshd(8)> and
+its contents must be consistent at all times, therefore it should only be
+atomically replaced and never modified in place while the server is running.
+For more information on KRLs, see the KEY REVOCATION LISTS section in
+ssh-keygen1.',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
@@ -1108,10 +1126,9 @@ argument must be B<yes> or B<no> The default is B<yes>',
         'value_type' => 'uniline'
       }
     ],
-    'generated_by' => 'parse-man.pl from sshd_system  10.2p1 doc',
+    'generated_by' => 'parse-man.pl from sshd_system  10.3p1 doc',
     'license' => 'LGPL2',
     'name' => 'Sshd::MatchElement'
   }
 ]
 ;
-

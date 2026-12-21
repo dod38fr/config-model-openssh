@@ -1,5 +1,7 @@
 use strict;
 use warnings;
+use v5.20;
+use utf8;
 
 return [
   {
@@ -32,4 +34,3 @@ parameters to apply to the matched items.',
   }
 ]
 ;
-
