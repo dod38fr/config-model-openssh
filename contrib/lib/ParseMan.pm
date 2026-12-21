@@ -164,7 +164,7 @@ my %override = (
         MaxStartups => $uniline . ' upstream_default=10',
         PAMServiceName => $uniline . ' level=hidden ' .
         # this parameter shows up only when UsePAM is true
-        'warp follow:use_pam="- UsePAM" rules:"$use_pam" level=normal',
+        'warp follow:use_pam="- UsePAM" rules:0 when="$use_pam" apply level=normal',
         ForceCommand => $uniline . ' upstream_default="none"',
         PasswordAuthentication => $uniline . ' upstream_default=sshd',
         PerSourcePenalties => $uniline,
