@@ -11,7 +11,7 @@ use lib 'lib';
 
 use IO::Pipe;
 use Path::Tiny;
-use Config::Model 2.134; # load_data __skip_order parameter
+use Config::Model 2.163; # new warp property with when ... apply
 use Config::Model::Itself 2.012;
 use Config::Model::Exception;
 use YAML::XS qw/LoadFile/;
