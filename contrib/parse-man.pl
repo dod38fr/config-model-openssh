@@ -143,6 +143,6 @@ $meta_root
     ->load_data(LoadFile('contrib/fixup-element-ipqos.yml'));
 
 say "Saving ssh and sshd models...";
-$rw_obj->write_all;
+$rw_obj->write_all(factorize => 'warp,status,level');
 
 say "Done.";
