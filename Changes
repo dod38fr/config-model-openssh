@@ -1,5 +1,17 @@
 {{$NEXT}}
 
+2.10.6.1 2026-12-30
+
+  Update:
+    * Add support for OpenSsh 10.6
+
+  Generation of SSh model:
+    * use new warp when .. apply syntax
+    * add gist on PortForward
+
+  Misc:
+    * require Config::Model 2.163
+
 2.10.2.1 2025-10-18
 
   Update:
@@ -479,4 +491,3 @@
 	* lib/Config/Model/Sshd.pm (): Added doc
 
 	* config-edit-sshd: new file
-
