@@ -16,16 +16,16 @@ parameters to apply to the matched items.',
       '2009-2011 Dominique Dumont'
     ],
     'element' => [
-      'Condition',
       {
         'config_class_name' => 'Sshd::MatchCondition',
         'description' => 'Specify the condition (User, Group, Host, Address) necessary for this Match block to be applied',
+        'name' => 'Condition',
         'type' => 'node'
       },
-      'Settings',
       {
         'config_class_name' => 'Sshd::MatchElement',
         'description' => 'Defines the sshd_config parameters that will override general settings when all defined User, Group, Host and Address patterns match.',
+        'name' => 'Settings',
         'type' => 'node'
       }
     ],

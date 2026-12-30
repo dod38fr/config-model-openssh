@@ -14,9 +14,9 @@ to specify port forwarding in a ssh configuration.',
       '2009-2018 Dominique Dumont'
     ],
     'element' => [
-      'ipv6',
       {
         'description' => 'Specify if the forward is specified iwth IPv6 or IPv4',
+        'name' => 'ipv6',
         'type' => 'leaf',
         'value_type' => 'boolean',
         'write_as' => [
@@ -24,7 +24,6 @@ to specify port forwarding in a ssh configuration.',
           'yes'
         ]
       },
-      'bind_address',
       {
         'description' => 'Specify the address that the port will listen to. By
 default, only connections coming from localhost (127.0.0.1)
@@ -38,35 +37,37 @@ The bind_address of \'localhost\' indicates that the listening
 port be bound for local use only, while an empty address or
 \'*\' indicates that the port should be available from all
 interfaces.',
+        'name' => 'bind_address',
         'summary' => 'bind address to listen to',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'port',
       {
         'description' => 'Listening port. Connection made to this port will be forwarded to the other side of the tunnel.',
         'mandatory' => '1',
         'match' => '^\\w+$',
+        'name' => 'port',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'host',
       {
         'mandatory' => '1',
+        'name' => 'host',
         'summary' => 'host name or address',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'hostport',
       {
         'description' => 'Port number to connect the tunnel to.',
         'mandatory' => '1',
         'match' => '^\\w+$',
+        'name' => 'hostport',
         'summary' => 'destination port',
         'type' => 'leaf',
         'value_type' => 'uniline'
       }
     ],
+    'gist' => '{port}:{host}:{hostport}',
     'license' => 'LGPL2',
     'name' => 'Ssh::PortForward'
   }

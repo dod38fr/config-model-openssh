@@ -18,7 +18,6 @@ return [
 by L<parse-man.pl|https://github.com/dod38fr/config-model-openssh/contrib/parse-man.pl>
 ',
     'element' => [
-      'AddressFamily',
       {
         'choice' => [
           'any',
@@ -27,11 +26,29 @@ by L<parse-man.pl|https://github.com/dod38fr/config-model-openssh/contrib/parse-
         ],
         'description' => 'Specifies which address family should be used by L<sshd(8)>. Valid arguments
 are B<any> (the default), B<inet> (use IPv4 only), or B<inet6> (use IPv6 only).',
+        'name' => 'AddressFamily',
         'type' => 'leaf',
         'upstream_default' => 'any',
         'value_type' => 'enum'
       },
-      'Ciphers',
+      {
+        'description' => 'Specifies the filesystem path used for forwarded ssh-agent1 sockets. Sockets
+may be created in either a shared location or a user-specific directory.
+User-specific directories are specified by prefixing the path name with
+B<user:> L<sshd(8)> will ensure the directory exists and create the listening
+socket directly in it. Relative user-specific directory paths will be created
+relative to the user\'s $ B<HOME> directory.
+
+Shared directories may be specified by prefixing an absolute path name with
+B<shared:> In this case, a temporary subdirectory will be created under the
+specified directory and the listening agent socket will be created in that.
+
+B<AgentSocketPath> accepts the tokens described in the I<TOKENS> section. The
+default path specification is user:.ssh/agent',
+        'name' => 'AgentSocketPath',
+        'type' => 'leaf',
+        'value_type' => 'uniline'
+      },
       {
         'description' => 'Specifies the ciphers allowed. Multiple ciphers must be comma-separated. If the
 specified list begins with a \'+\' character, then the specified ciphers will be
@@ -51,10 +68,10 @@ The default is: chacha20-poly1305@openssh.com, aes128-gcm@openssh.com,
 aes256-gcm@openssh.com, aes128-ctr, aes192-ctr, aes256-ctr
 
 The list of available ciphers may also be obtained using Qq ssh -Q cipher .',
+        'name' => 'Ciphers',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'Compression',
       {
         'choice' => [
           'delayed',
@@ -63,15 +80,22 @@ The list of available ciphers may also be obtained using Qq ssh -Q cipher .',
         ],
         'description' => 'Specifies whether compression is enabled after the user has authenticated
 successfully. The argument must be B<yes> B<delayed> (a legacy synonym for
-B<yes> or B<no> The default is B<yes>',
+B<yes )> or B<no> The default is B<yes>
+
+Compression applies to all traffic that flows over the SSH connection. If
+untrusted traffic (such as an open port-forward) is permitted over the
+connection alongside trusted traffic, then compression may leak information
+about session contents. For this reason, it is not recommended to enable
+compression for connections that share trusted and untrusted traffic.',
+        'name' => 'Compression',
         'type' => 'leaf',
         'upstream_default' => 'yes',
         'value_type' => 'enum'
       },
-      'DebianBanner',
       {
         'description' => 'Specifies whether the distribution-specified extra version suffix is included
 during initial protocol handshake. The default is B<yes>',
+        'name' => 'DebianBanner',
         'type' => 'leaf',
         'upstream_default' => 'yes',
         'value_type' => 'boolean',
@@ -80,7 +104,6 @@ during initial protocol handshake. The default is B<yes>',
           'yes'
         ]
       },
-      'FingerprintHash',
       {
         'choice' => [
           'md5',
@@ -88,14 +111,15 @@ during initial protocol handshake. The default is B<yes>',
         ],
         'description' => 'Specifies the hash algorithm used when logging key fingerprints. Valid options
 are: B<md5> and B<sha256> The default is B<sha256>',
+        'name' => 'FingerprintHash',
         'type' => 'leaf',
         'upstream_default' => 'sha256',
         'value_type' => 'enum'
       },
-      'GSSAPICleanupCredentials',
       {
         'description' => 'Specifies whether to automatically destroy the user\'s credentials cache on
 logout. The default is B<yes>',
+        'name' => 'GSSAPICleanupCredentials',
         'type' => 'leaf',
         'upstream_default' => 'yes',
         'value_type' => 'boolean',
@@ -104,9 +128,9 @@ logout. The default is B<yes>',
           'yes'
         ]
       },
-      'GSSAPIDelegateCredentials',
       {
         'description' => 'Accept delegated credentials on the server side. The default is B<yes>',
+        'name' => 'GSSAPIDelegateCredentials',
         'type' => 'leaf',
         'upstream_default' => 'yes',
         'value_type' => 'boolean',
@@ -115,26 +139,15 @@ logout. The default is B<yes>',
           'yes'
         ]
       },
-      'GSSAPIKeyExchange',
-      {
-        'description' => 'Specifies whether key exchange based on GSSAPI is allowed. GSSAPI key exchange
-doesn\'t rely on ssh keys to verify host identity. The default is B<no>',
-        'type' => 'leaf',
-        'upstream_default' => 'no',
-        'value_type' => 'boolean',
-        'write_as' => [
-          'no',
-          'yes'
-        ]
-      },
-      'GSSAPIStrictAcceptorCheck',
       {
         'description' => 'Determines whether to be strict about the identity of the GSSAPI acceptor a
 client authenticates against. If set to B<yes> then the client must
 authenticate against the host service on the current hostname. If set to B<no>
 then the client may authenticate against any service key stored in the
 machine\'s default store. This facility is provided to assist with operation on
-multi homed machines. The default is B<yes>',
+multi homed machines. The default is B<yes> This option may not be effective in
+Windows Active Directory environments.',
+        'name' => 'GSSAPIStrictAcceptorCheck',
         'type' => 'leaf',
         'upstream_default' => 'yes',
         'value_type' => 'boolean',
@@ -143,48 +156,18 @@ multi homed machines. The default is B<yes>',
           'yes'
         ]
       },
-      'GSSAPIStoreCredentialsOnRekey',
-      {
-        'description' => 'Controls whether the user\'s GSSAPI credentials should be updated following a
-successful connection rekeying. This option can be used to accepted renewed or
-updated credentials from a compatible client. The default is \'\'no\'\'
-
-For this to work B<GSSAPIKeyExchange> needs to be enabled in the server and
-also used by the client.',
-        'type' => 'leaf',
-        'upstream_default' => 'no',
-        'value_type' => 'boolean',
-        'write_as' => [
-          'no',
-          'yes'
-        ]
-      },
-      'GSSAPIKexAlgorithms',
-      {
-        'description' => 'The list of key exchange algorithms that are accepted by GSSAPI key exchange.
-Possible values are gss-gex-sha1-, gss-group1-sha1-, gss-group14-sha1-,
-gss-group14-sha256-, gss-group16-sha512-, gss-nistp256-sha256-,
-gss-curve25519-sha256-
-
-The default is \'\'gss-group14-sha256-, gss-group16-sha512-,
-gss-nistp256-sha256-, gss-curve25519-sha256-\'\' This option only applies to
-connections using GSSAPI.',
-        'type' => 'leaf',
-        'value_type' => 'uniline'
-      },
-      'HostCertificate',
       {
         'description' => 'Specifies a file containing a public host certificate. The certificate\'s public
 key must match a private host key already specified by B<HostKey> The default
 behaviour of L<sshd(8)> is not to load any certificates.',
+        'name' => 'HostCertificate',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'HostKey',
       {
         'description' => 'Specifies a file containing a private host key used by SSH. The defaults are
-/etc/ssh/ssh_host_ecdsa_key /etc/ssh/ssh_host_ed25519_key and
-/etc/ssh/ssh_host_rsa_key
+/etc/ssh/ssh_host_ecdsa_key /etc/ssh/ssh_host_ed25519_key
+/etc/ssh/ssh_host_mldsa44_ed25519_key and /etc/ssh/ssh_host_rsa_key
 
 Note that L<sshd(8)> will refuse to use a file if it is group/world-accessible
 and that the B<HostKeyAlgorithms> option restricts which of the keys are
@@ -193,19 +176,19 @@ actually used by L<sshd(8)>.
 It is possible to have multiple host key files. It is also possible to specify
 public host key files instead. In this case operations on the private key will
 be delegated to an ssh-agent1.',
+        'name' => 'HostKey',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'HostKeyAgent',
       {
         'description' => 'Identifies the UNIX-domain socket used to communicate with an agent that has
 access to the private host keys. If the string Qq SSH_AUTH_SOCK is specified,
 the location of the socket will be read from the B<SSH_AUTH_SOCK> environment
 variable.',
+        'name' => 'HostKeyAgent',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'HostKeyAlgorithms',
       {
         'description' => 'Specifies the host key signature algorithms that the server offers. The default
 for this option is: ssh-ed25519-cert-v01@openssh.com,
@@ -215,20 +198,23 @@ ecdsa-sha2-nistp521-cert-v01@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com,
 sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
 webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
 rsa-sha2-512-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com,
-ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521,
-sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com,
-webauthn-sk-ecdsa-sha2-nistp256@openssh.com, rsa-sha2-512, rsa-sha2-256
+ssh-mldsa44-ed25519-cert, ssh-ed25519, ecdsa-sha2-nistp256,
+ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, sk-ssh-ed25519@openssh.com,
+sk-ecdsa-sha2-nistp256@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp256@openssh.com, rsa-sha2-512, rsa-sha2-256,
+ssh-mldsa44-ed25519
 
 The list of available signature algorithms may also be obtained using Qq ssh -Q
 HostKeyAlgorithms .',
+        'name' => 'HostKeyAlgorithms',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'IgnoreUserKnownHosts',
       {
         'description' => 'Specifies whether L<sshd(8)> should ignore the user\'s ~/.ssh/known_hosts during
 B<HostbasedAuthentication> and use only the system-wide known hosts file
 /etc/ssh/ssh_known_hosts The default is \'\'no\'\'',
+        'name' => 'IgnoreUserKnownHosts',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -237,10 +223,10 @@ B<HostbasedAuthentication> and use only the system-wide known hosts file
           'yes'
         ]
       },
-      'KerberosGetAFSToken',
       {
         'description' => 'If AFS is active and the user has a Kerberos 5 TGT, attempt to acquire an AFS
 token before accessing the user\'s home directory. The default is B<no>',
+        'name' => 'KerberosGetAFSToken',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -249,11 +235,11 @@ token before accessing the user\'s home directory. The default is B<no>',
           'yes'
         ]
       },
-      'KerberosOrLocalPasswd',
       {
         'description' => 'If password authentication through Kerberos fails then the password will be
 validated via any additional local mechanism such as /etc/passwd The default is
 B<yes>',
+        'name' => 'KerberosOrLocalPasswd',
         'type' => 'leaf',
         'upstream_default' => 'yes',
         'value_type' => 'boolean',
@@ -262,10 +248,10 @@ B<yes>',
           'yes'
         ]
       },
-      'KerberosTicketCleanup',
       {
         'description' => 'Specifies whether to automatically destroy the user\'s ticket cache file on
 logout. The default is B<yes>',
+        'name' => 'KerberosTicketCleanup',
         'type' => 'leaf',
         'upstream_default' => 'yes',
         'value_type' => 'boolean',
@@ -274,7 +260,6 @@ logout. The default is B<yes>',
           'yes'
         ]
       },
-      'KexAlgorithms',
       {
         'description' => 'Specifies the permitted KEX (Key Exchange) algorithms that the server will
 offer to clients. The ordering of this list is not important, as the client
@@ -294,8 +279,9 @@ B<diffie-hellman-group1-sha1> B<diffie-hellman-group14-sha1>
 B<diffie-hellman-group14-sha256> B<diffie-hellman-group16-sha512>
 B<diffie-hellman-group18-sha512> B<diffie-hellman-group-exchange-sha1>
 B<diffie-hellman-group-exchange-sha256> B<ecdh-sha2-nistp256>
-B<ecdh-sha2-nistp384> B<ecdh-sha2-nistp521> B<mlkem768x25519-sha256>
-B<sntrup761x25519-sha512> B<sntrup761x25519-sha512@openssh.com>
+B<ecdh-sha2-nistp384> B<ecdh-sha2-nistp521> B<mlkem768nistp256-sha256>
+B<mlkem768x25519-sha256> B<sntrup761x25519-sha512>
+B<sntrup761x25519-sha512@openssh.com>
 
 The default is: mlkem768x25519-sha256, sntrup761x25519-sha512,
 sntrup761x25519-sha512@openssh.com, curve25519-sha256,
@@ -304,10 +290,10 @@ ecdh-sha2-nistp521
 
 The list of supported key exchange algorithms may also be obtained using Qq ssh
 -Q KexAlgorithms .',
+        'name' => 'KexAlgorithms',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'ListenAddress',
       {
         'description' => 'Specifies the local addresses L<sshd(8)> should listen on. The following forms
 may be used:
@@ -325,17 +311,17 @@ options are permitted.
 
 On Linux, routing domains are implemented using Virtual Routing and Forwarding
 domains (VRFs); for more information, see ip-vrf8.',
+        'name' => 'ListenAddress',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'LoginGraceTime',
       {
         'description' => 'The server disconnects after this time if the user has not successfully logged
 in. If the value is 0, there is no time limit. The default is 120 seconds.',
+        'name' => 'LoginGraceTime',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'LogVerbose',
       {
         'description' => 'Specify one or more overrides to B<LogLevel> An override consists of one or
 more pattern lists that matches the source file, function and line number to
@@ -345,10 +331,10 @@ kex.c:*:1000,*:kex_exchange_identification():*, packet.c:*
 would enable detailed logging for line 1000 of kex.c everything in the Fn
 kex_exchange_identification function, and all code in the packet.c file. This
 option is intended for debugging and no overrides are enabled by default.',
+        'name' => 'LogVerbose',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'MACs',
       {
         'description' => 'Specifies the available MAC (message authentication code) algorithms.
 
@@ -377,10 +363,10 @@ hmac-sha1-etm@openssh.com, umac-64@openssh.com, umac-128@openssh.com,
 hmac-sha2-256, hmac-sha2-512, hmac-sha1
 
 The list of available MAC algorithms may also be obtained using Qq ssh -Q mac .',
+        'name' => 'MACs',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'Match',
       {
         'cargo' => {
           'config_class_name' => 'Sshd::MatchBlock',
@@ -433,9 +419,9 @@ B<PubkeyAuthentication> B<PubkeyAuthOptions> B<RefuseConnection> B<RekeyLimit>
 B<RevokedKeys> B<SetEnv> B<StreamLocalBindMask> B<StreamLocalBindUnlink>
 B<TrustedUserCAKeys> B<UnusedConnectionTimeout> B<X11DisplayOffset>
 B<X11Forwarding> and B<X11UseLocalhost>',
+        'name' => 'Match',
         'type' => 'list'
       },
-      'MaxStartups',
       {
         'description' => 'Specifies the maximum number of concurrent unauthenticated connections to the
 SSH daemon. Additional connections will be dropped until authentication
@@ -447,21 +433,21 @@ L<sshd(8)> will refuse connection attempts with a probability of rate/100 (30%)
 if there are currently start (10) unauthenticated connections. The probability
 increases linearly and all connection attempts are refused if the number of
 unauthenticated connections reaches full (60).',
+        'name' => 'MaxStartups',
         'type' => 'leaf',
         'upstream_default' => '10',
         'value_type' => 'uniline'
       },
-      'ModuliFile',
       {
         'description' => 'Specifies the L<moduli(5)> file that contains the Diffie-Hellman groups used
 for the \'\'diffie-hellman-group-exchange-sha1\'\' and
 \'\'diffie-hellman-group-exchange-sha256\'\' key exchange methods. The default is
 /etc/ssh/moduli',
+        'name' => 'ModuliFile',
         'type' => 'leaf',
         'upstream_default' => '/etc/ssh/moduli',
         'value_type' => 'uniline'
       },
-      'PermitUserEnvironment',
       {
         'description' => 'Specifies whether ~/.ssh/environment and B<environment=> options in
 ~/.ssh/authorized_keys are processed by L<sshd(8)>. Valid options are B<yes>
@@ -469,6 +455,7 @@ B<no> or a pattern-list specifying which environment variable names to accept
 (for example Qq LANG, LC_* ) . The default is B<no> Enabling environment
 processing may enable users to bypass access restrictions in some
 configurations using mechanisms such as B<LD_PRELOAD>',
+        'name' => 'PermitUserEnvironment',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -477,26 +464,25 @@ configurations using mechanisms such as B<LD_PRELOAD>',
           'yes'
         ]
       },
-      'PerSourceMaxStartups',
       {
         'description' => 'Specifies the number of unauthenticated connections allowed from a given source
 address, or \'\'none\'\' if there is no limit. This limit is applied in addition to
 B<MaxStartups> whichever is lower. The default is B<none>',
+        'name' => 'PerSourceMaxStartups',
         'type' => 'leaf',
         'upstream_default' => 'none',
         'value_type' => 'uniline'
       },
-      'PerSourceNetBlockSize',
       {
         'description' => 'Specifies the number of bits of source address that are grouped together for
 the purposes of applying PerSourceMaxStartups limits. Values for IPv4 and
 optionally IPv6 may be specified, separated by a colon. The default is
 B<32:128> which means each address is considered individually.',
+        'name' => 'PerSourceNetBlockSize',
         'type' => 'leaf',
         'upstream_default' => '32:128',
         'value_type' => 'uniline'
       },
-      'PerSourcePenalties',
       {
         'description' => 'Controls penalties for various conditions that may represent attacks on
 L<sshd(8)>. If a penalty is enforced against a client then its source address
@@ -542,10 +528,10 @@ tracked separately, so an overflow in one will not affect the other.
 B<overflow6:mode> Allows specifying a different overflow mode for IPv6
 addresses. The default it to use the same overflow mode as was specified for
 IPv4.',
+        'name' => 'PerSourcePenalties',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'PerSourcePenaltyExemptList',
       {
         'description' => 'Specifies a comma-separated list of addresses to exempt from penalties. This
 list may contain wildcards and CIDR address/masklen ranges. Note that the mask
@@ -553,28 +539,29 @@ length provided must be consistent with the address - it is an error to specify
 a mask length that is too long for the address or one with bits set in this
 host portion of the address. For example, 192.0.2.0/33 and 192.0.2.0/8,
 respectively. The default is not to exempt any addresses.',
+        'name' => 'PerSourcePenaltyExemptList',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'PidFile',
       {
         'description' => 'Specifies the file that contains the process ID of the SSH daemon, or B<none>
 to not write one. The default is /run/sshd.pid',
+        'name' => 'PidFile',
         'type' => 'leaf',
         'upstream_default' => '/run/sshd',
         'value_type' => 'uniline'
       },
-      'Port',
       {
         'description' => 'Specifies the port number that L<sshd(8)> listens on. The default is 22.
 Multiple options of this type are permitted. See also B<ListenAddress>',
+        'name' => 'Port',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'PrintLastLog',
       {
         'description' => 'Specifies whether L<sshd(8)> should print the date and time of the last user
 login when a user logs in interactively. The default is B<yes>',
+        'name' => 'PrintLastLog',
         'type' => 'leaf',
         'upstream_default' => 'yes',
         'value_type' => 'boolean',
@@ -583,11 +570,11 @@ login when a user logs in interactively. The default is B<yes>',
           'yes'
         ]
       },
-      'PrintMotd',
       {
         'description' => 'Specifies whether L<sshd(8)> should print /etc/motd when a user logs in
 interactively. (On some systems it is also printed by the shell, /etc/profile
 or equivalent.) The default is B<yes>',
+        'name' => 'PrintMotd',
         'type' => 'leaf',
         'upstream_default' => 'yes',
         'value_type' => 'boolean',
@@ -596,49 +583,49 @@ or equivalent.) The default is B<yes>',
           'yes'
         ]
       },
-      'RequiredRSASize',
       {
         'description' => 'Specifies the minimum RSA key size (in bits) that L<sshd(8)> will accept. User
 and host-based authentication keys smaller than this limit will be refused. The
 default is B<1024> bits. Note that this limit may only be raised from the
 default.',
+        'name' => 'RequiredRSASize',
         'type' => 'leaf',
         'upstream_default' => '1024',
         'value_type' => 'integer'
       },
-      'SecurityKeyProvider',
       {
         'description' => 'Specifies a path to a library that will be used when loading FIDO
 authenticator-hosted keys, overriding the default of using the built-in USB HID
 support.',
+        'name' => 'SecurityKeyProvider',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'SshdAuthPath',
       {
         'description' => 'Overrides the default path to the B<sshd-auth> binary that is invoked to
 complete user authentication. The default is /usr/lib/openssh/sshd-auth This
 option is intended for use by tests.',
+        'name' => 'SshdAuthPath',
         'type' => 'leaf',
         'upstream_default' => '/usr/lib/openssh/sshd',
         'value_type' => 'uniline'
       },
-      'SshdSessionPath',
       {
         'description' => 'Overrides the default path to the B<sshd-session> binary that is invoked to
 handle each connection. The default is /usr/lib/openssh/sshd-session This
 option is intended for use by tests.',
+        'name' => 'SshdSessionPath',
         'type' => 'leaf',
         'upstream_default' => '/usr/lib/openssh/sshd',
         'value_type' => 'uniline'
       },
-      'StrictModes',
       {
         'description' => 'Specifies whether L<sshd(8)> should check file modes and ownership of the
 user\'s files and home directory before accepting login. This is normally
 desirable because novices sometimes accidentally leave their directory or files
 world-writable. The default is B<yes> Note that this does not apply to
 B<ChrootDirectory> whose permissions and ownership are checked unconditionally.',
+        'name' => 'StrictModes',
         'type' => 'leaf',
         'upstream_default' => 'yes',
         'value_type' => 'boolean',
@@ -647,7 +634,6 @@ B<ChrootDirectory> whose permissions and ownership are checked unconditionally.'
           'yes'
         ]
       },
-      'Subsystem',
       {
         'cargo' => {
           'mandatory' => '1',
@@ -669,9 +655,9 @@ line arguments.
 
 By default no subsystems are defined.',
         'index_type' => 'string',
+        'name' => 'Subsystem',
         'type' => 'hash'
       },
-      'SyslogFacility',
       {
         'choice' => [
           'AUTH',
@@ -689,35 +675,38 @@ By default no subsystems are defined.',
         'description' => 'Gives the facility code that is used when logging messages from L<sshd(8)>. The
 possible values are: DAEMON, USER, AUTH, LOCAL0, LOCAL1, LOCAL2, LOCAL3,
 LOCAL4, LOCAL5, LOCAL6, LOCAL7. The default is AUTH.',
+        'name' => 'SyslogFacility',
         'type' => 'leaf',
         'upstream_default' => 'AUTH',
         'value_type' => 'enum'
       },
-      'TCPKeepAlive',
       {
-        'description' => 'Specifies whether the system should send TCP keepalive messages to the other
-side. If they are sent, death of the connection or crash of one of the machines
-will be properly noticed. However, this means that connections will die if the
-route is down temporarily, and some people find it annoying. On the other hand,
-if TCP keepalives are not sent, sessions may hang indefinitely on the server,
-leaving Qq ghost users and consuming server resources.
+        'choice' => [
+          'all',
+          'no',
+          'transport',
+          'yes'
+        ],
+        'description' => 'Specifies whether the system should send keepalive messages on TCP sockets it
+has opened. If they are sent, failure of the connection or crash of one of the
+endpoints may be more promptly detected. However, this means that connections
+may terminate if the connection is suffers a transient disruption.
 
-The default is B<yes> (to send TCP keepalive messages), and the server will
-notice if the network goes down or the client host crashes. This avoids
-infinitely hanging sessions.
+The argument must be B<transport> to enable TCP keepalive messages on the SSH
+transport connection to the client, B<yes> which is an alias for B<transport>
+B<all> to enable TCP keepalive messages on all sockets opened by L<sshd(8)>,
+including sockets created for X11 or port forwarding, or B<no> to disable TCP
+keepalive messages. The default is B<transport>
 
-To disable TCP keepalive messages, the value should be set to B<no>
+See also B<ClientAliveInterval> for a more robust connection failure detection
+mechanism that works at the SSH protocol level.
 
 This option was formerly called B<KeepAlive>',
+        'name' => 'TCPKeepAlive',
         'type' => 'leaf',
-        'upstream_default' => 'yes',
-        'value_type' => 'boolean',
-        'write_as' => [
-          'no',
-          'yes'
-        ]
+        'upstream_default' => 'transport',
+        'value_type' => 'enum'
       },
-      'UseDNS',
       {
         'description' => 'Specifies whether L<sshd(8)> should look up the remote host name, and to check
 that the resolved host name for the remote IP address maps back to the very
@@ -726,6 +715,7 @@ same IP address.
 If this option is set to B<no> (the default) then only addresses and not host
 names may be used in ~/.ssh/authorized_keys B<from> and B<sshd_config> B<Match>
 B<Host> directives.',
+        'name' => 'UseDNS',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -734,7 +724,6 @@ B<Host> directives.',
           'yes'
         ]
       },
-      'UsePAM',
       {
         'description' => 'Enables the Pluggable Authentication Module interface. If set to B<yes> this
 will enable PAM authentication using B<KbdInteractiveAuthentication> and
@@ -747,6 +736,7 @@ B<PasswordAuthentication> or B<KbdInteractiveAuthentication>
 
 If B<UsePAM> is enabled, you will not be able to run L<sshd(8)> as a non-root
 user. The default is B<no>',
+        'name' => 'UsePAM',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -755,23 +745,34 @@ user. The default is B<no>',
           'yes'
         ]
       },
-      'VersionAddendum',
       {
         'description' => 'Optionally specifies additional text to append to the SSH protocol banner sent
 by the server upon connection. The default is B<none>',
+        'name' => 'VersionAddendum',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'XAuthLocation',
+      {
+        'description' => 'Controls whether warnings are logged when the cryptographic algorithms
+negotiated for the connection are weak or otherwise recommended against.
+Warnings may be disabled by turning off a specific warning or by disabling all
+warnings. Warnings about connections that don\'t use a post-quantum key exchange
+may be disabled using the B<no-pq-kex> flag. B<no> will disable all warnings.
+The default, equivalent to B<yes> is to enable all warnings.',
+        'name' => 'WarnWeakCrypto',
+        'type' => 'leaf',
+        'value_type' => 'uniline'
+      },
       {
         'description' => 'Specifies the full pathname of the L<xauth(1)> program, or B<none> to not use
 one. The default is /usr/bin/xauth',
+        'name' => 'XAuthLocation',
         'type' => 'leaf',
         'upstream_default' => '/usr/bin/xauth',
         'value_type' => 'uniline'
       }
     ],
-    'generated_by' => 'parse-man.pl from sshd_system  10.3p1 doc',
+    'generated_by' => 'parse-man.pl from sshd_system  10.6p2 doc',
     'include' => [
       'Sshd::MatchElement'
     ],

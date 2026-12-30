@@ -18,7 +18,6 @@ return [
 by L<parse-man.pl|https://github.com/dod38fr/config-model-openssh/contrib/parse-man.pl>
 ',
     'element' => [
-      'Host',
       {
         'cargo' => {
           'config_class_name' => 'Ssh::HostElement',
@@ -38,10 +37,10 @@ useful to provide exceptions for wildcard matches.
 
 See I<PATTERNS> for more information on patterns.',
         'index_type' => 'string',
+        'name' => 'Host',
         'ordered' => '1',
         'type' => 'hash'
       },
-      'Match',
       {
         'cargo' => {
           'config_class_name' => 'Ssh::HostElement',
@@ -107,11 +106,12 @@ sessions, B<subsystem> for subsystem invocations such as L<sftp(1)>, or B<none>
 for transport-only sessions, such as when L<ssh(1)> is started with the -B<N>
 flag.',
         'index_type' => 'string',
+        'name' => 'Match',
         'ordered' => '1',
         'type' => 'hash'
       }
     ],
-    'generated_by' => 'parse-man.pl from ssh_system  10.3p1 doc',
+    'generated_by' => 'parse-man.pl from ssh_system  10.6p2 doc',
     'include' => [
       'Ssh::HostElement'
     ],

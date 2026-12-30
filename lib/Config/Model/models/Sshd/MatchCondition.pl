@@ -14,27 +14,27 @@ a sshd_config match block.',
       '2009-2011 Dominique Dumont'
     ],
     'element' => [
-      'User',
       {
         'description' => 'Define the User criteria of a conditional block. The value of this field is a pattern that is tested against user name.',
+        'name' => 'User',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'Group',
       {
         'description' => 'Define the Group criteria of a conditional block. The value of this field is a pattern that is tested against group name.',
+        'name' => 'Group',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'Host',
       {
         'description' => 'Define the Host criteria of a conditional block. The value of this field is a pattern that is tested against host name.',
+        'name' => 'Host',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'Address',
       {
         'description' => 'Define the Address criteria of a conditional block. The value of this field is a pattern that is tested against the address of the incoming connection.',
+        'name' => 'Address',
         'type' => 'leaf',
         'value_type' => 'uniline'
       }

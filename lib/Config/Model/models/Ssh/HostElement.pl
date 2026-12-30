@@ -18,7 +18,23 @@ return [
 by L<parse-man.pl|https://github.com/dod38fr/config-model-openssh/contrib/parse-man.pl>
 ',
     'element' => [
-      'AddKeysToAgent',
+      {
+        'cargo' => {
+          'type' => 'leaf',
+          'value_type' => 'uniline'
+        },
+        'description' => 'Include the specified configuration file(s). Multiple pathnames may be
+specified and each pathname may contain L<glob(7)> wildcards, tokens as
+described in the I<TOKENS> section, environment variables as described in the
+I<ENVIRONMENT VARIABLES> section and, for user configurations, shell-like \'~\'
+references to user home directories. Wildcards will be expanded and processed
+in lexical order. Files without absolute paths are assumed to be in ~/.ssh if
+included in a user configuration file or /etc/ssh if included from the system
+configuration file. B<Include> directive may appear inside a B<Match> or
+B<Host> block to perform conditional inclusion.',
+        'name' => 'Include',
+        'type' => 'list'
+      },
       {
         'choice' => [
           'ask',
@@ -39,11 +55,11 @@ section of sshd_config5 to specify the key\'s lifetime in ssh-agent1, after
 which it will automatically be removed. The argument must be B<no> (the
 default), B<yes> B<confirm> (optionally followed by a time interval), B<ask> or
 a time interval.',
+        'name' => 'AddKeysToAgent',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'enum'
       },
-      'AddressFamily',
       {
         'choice' => [
           'any',
@@ -52,11 +68,11 @@ a time interval.',
         ],
         'description' => 'Specifies which address family to use when connecting. Valid arguments are
 B<any> (the default), B<inet> (use IPv4 only), or B<inet6> (use IPv6 only).',
+        'name' => 'AddressFamily',
         'type' => 'leaf',
         'upstream_default' => 'any',
         'value_type' => 'enum'
       },
-      'BatchMode',
       {
         'description' => 'If set to B<yes> user interaction such as password prompts and host key
 confirmation requests will be disabled. In addition, the B<ServerAliveInterval>
@@ -64,6 +80,7 @@ option will be set to 300 seconds by default (Debian-specific). This option is
 useful in scripts and other batch jobs where no user is present to interact
 with L<ssh(1)>, and where it is desirable to detect a broken network swiftly.
 The argument must be B<yes> or B<no> (the default).',
+        'name' => 'BatchMode',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -72,34 +89,34 @@ The argument must be B<yes> or B<no> (the default).',
           'yes'
         ]
       },
-      'BindAddress',
       {
         'description' => 'Use the specified address on the local machine as the source address of the
 connection. Only useful on systems with more than one address.',
+        'name' => 'BindAddress',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'BindInterface',
       {
         'description' => 'Use the address of the specified interface on the local machine as the source
 address of the connection.',
+        'name' => 'BindInterface',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'CanonicalDomains',
       {
         'description' => 'When B<CanonicalizeHostname> is enabled, this option specifies the list of
 domain suffixes in which to search for the specified destination host.',
+        'name' => 'CanonicalDomains',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'CanonicalizeFallbackLocal',
       {
         'description' => 'Specifies whether to fail with an error when hostname canonicalization fails.
 The default, B<yes> will attempt to look up the unqualified hostname using the
 system resolver\'s search rules. A value of B<no> will cause L<ssh(1)> to fail
 instantly if B<CanonicalizeHostname> is enabled and the target hostname cannot
 be found in any of the domains specified by B<CanonicalDomains>',
+        'name' => 'CanonicalizeFallbackLocal',
         'type' => 'leaf',
         'upstream_default' => 'yes',
         'value_type' => 'boolean',
@@ -108,7 +125,6 @@ be found in any of the domains specified by B<CanonicalDomains>',
           'yes'
         ]
       },
-      'CanonicalizeHostname',
       {
         'choice' => [
           'always',
@@ -128,20 +144,20 @@ If this option is enabled, then the configuration files are processed again
 using the new target name to pick up any new configuration in matching B<Host>
 and B<Match> stanzas. A value of B<none> disables the use of a B<ProxyJump>
 host.',
+        'name' => 'CanonicalizeHostname',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'enum'
       },
-      'CanonicalizeMaxDots',
       {
         'description' => 'Specifies the maximum number of dot characters in a hostname before
 canonicalization is disabled. The default, 1, allows a single dot (i.e.
 hostname.subdomain).',
+        'name' => 'CanonicalizeMaxDots',
         'type' => 'leaf',
         'upstream_default' => '1',
         'value_type' => 'integer'
       },
-      'CanonicalizePermittedCNAMEs',
       {
         'description' => 'Specifies rules to determine whether CNAMEs should be followed when
 
@@ -156,16 +172,16 @@ hostnames matching Qq *.a.example.com to be canonicalized to names in the Qq
 
 A single argument of Qq none causes no CNAMEs to be considered for
 canonicalization. This is the default behaviour.',
+        'name' => 'CanonicalizePermittedCNAMEs',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'CASignatureAlgorithms',
       {
         'description' => 'Specifies which algorithms are allowed for signing of certificates by
 certificate authorities (CAs). The default is: ssh-ed25519,
 ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521,
 sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com, rsa-sha2-512,
-rsa-sha2-256
+rsa-sha2-256, ssh-mldsa44-ed25519
 
 If the specified list begins with a \'+\' character, then the specified
 algorithms will be appended to the default set instead of replacing them. If
@@ -175,10 +191,10 @@ them.
 
 L<ssh(1)> will not accept host certificates signed using algorithms other than
 those specified.',
+        'name' => 'CASignatureAlgorithms',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'CertificateFile',
       {
         'description' => 'Specifies a file from which the user\'s certificate is read. A corresponding
 private key must be provided separately in order to use this certificate either
@@ -193,10 +209,10 @@ It is possible to have multiple certificate files specified in configuration
 files; these certificates will be tried in sequence. Multiple
 B<CertificateFile> directives will add to the list of certificates used for
 authentication.',
+        'name' => 'CertificateFile',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'ChannelTimeout',
       {
         'description' => 'Specifies whether and how quickly L<ssh(1)> should close inactive channels.
 Timeouts are specified as one or more \'\'type=interval\'\' pairs separated by
@@ -238,16 +254,17 @@ session does not prevent another identical forwarding from being subsequently
 created.
 
 The default is not to expire channels of any type for inactivity.',
+        'name' => 'ChannelTimeout',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'CheckHostIP',
       {
         'description' => 'If set to B<yes> L<ssh(1)> will additionally check the host IP address in the
 known_hosts file. This allows it to detect if a host key changed due to DNS
 spoofing and will add addresses of destination hosts to ~/.ssh/known_hosts in
 the process, regardless of the setting of B<StrictHostKeyChecking> If the
 option is set to B<no> (the default), the check will not be executed.',
+        'name' => 'CheckHostIP',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -256,7 +273,6 @@ option is set to B<no> (the default), the check will not be executed.',
           'yes'
         ]
       },
-      'Ciphers',
       {
         'description' => 'Specifies the ciphers allowed and their order of preference. Multiple ciphers
 must be comma-separated. If the specified list begins with a \'+\' character,
@@ -274,16 +290,17 @@ The default is: chacha20-poly1305@openssh.com, aes128-gcm@openssh.com,
 aes256-gcm@openssh.com, aes128-ctr, aes192-ctr, aes256-ctr
 
 The list of available ciphers may also be obtained using Qq ssh -Q cipher .',
+        'name' => 'Ciphers',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'ClearAllForwardings',
       {
         'description' => 'Specifies that all local, remote, and dynamic port forwardings specified in the
 configuration files or on the command line be cleared. This option is primarily
 useful when used from the L<ssh(1)> command line to clear port forwardings set
 in configuration files, and is automatically set by L<scp(1)> and L<sftp(1)>.
 The argument must be B<yes> or B<no> (the default).',
+        'name' => 'ClearAllForwardings',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -292,10 +309,16 @@ The argument must be B<yes> or B<no> (the default).',
           'yes'
         ]
       },
-      'Compression',
       {
         'description' => 'Specifies whether to use compression. The argument must be B<yes> or B<no> (the
-default).',
+default).
+
+Compression applies to all traffic that flows over the SSH connection. If
+untrusted traffic (such as an open port-forward) is permitted over the
+connection alongside trusted traffic, then compression may leak information
+about session contents. For this reason, it is not recommended to enable
+compression for connections that share trusted and untrusted traffic.',
+        'name' => 'Compression',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -304,26 +327,25 @@ default).',
           'yes'
         ]
       },
-      'ConnectionAttempts',
       {
         'description' => 'Specifies the number of tries (one per second) to make before exiting. The
 argument must be an integer. This may be useful in scripts if the connection
 sometimes fails. The default is 1.',
+        'name' => 'ConnectionAttempts',
         'type' => 'leaf',
         'upstream_default' => '1',
         'value_type' => 'integer'
       },
-      'ConnectTimeout',
       {
         'description' => 'Specifies the timeout (in seconds) used when connecting to the SSH server,
 instead of using the default system TCP timeout. This timeout is applied both
 to establishing the connection and to performing the initial SSH protocol
 handshake and key exchange. B<SetupTimeOut> is a Debian-specific compatibility
 alias for this option.',
+        'name' => 'ConnectTimeout',
         'type' => 'leaf',
         'value_type' => 'integer'
       },
-      'ControlMaster',
       {
         'choice' => [
           'ask',
@@ -352,11 +374,11 @@ Two additional options allow for opportunistic multiplexing: try to use a
 master connection but fall back to creating a new one if one does not already
 exist. These options are: B<auto> and B<autoask> The latter requires
 confirmation like the B<ask> option.',
+        'name' => 'ControlMaster',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'enum'
       },
-      'ControlPath',
       {
         'description' => 'Specify the path to the control socket used for connection sharing as described
 in the B<ControlMaster> section above or the string B<none> to disable
@@ -367,10 +389,10 @@ It is recommended that any B<ControlPath> used for opportunistic connection
 sharing include at least %h, %p, and %r (or alternatively %C) and be placed in
 a directory that is not writable by other users. This ensures that shared
 connections are uniquely identified.',
+        'name' => 'ControlPath',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'ControlPersist',
       {
         'description' => 'When used in conjunction with B<ControlMaster> specifies that the master
 connection should remain open in the background (waiting for future client
@@ -383,10 +405,10 @@ indefinitely (until killed or closed via a mechanism such as the Qq ssh -O exit
 sshd_config5, then the backgrounded master connection will automatically
 terminate after it has remained idle (with no client connections) for the
 specified time.',
+        'name' => 'ControlPersist',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'DynamicForward',
       {
         'cargo' => {
           'type' => 'leaf',
@@ -408,22 +430,23 @@ Currently the SOCKS4 and SOCKS5 protocols are supported, and L<ssh(1)> will act
 as a SOCKS server. Multiple forwardings may be specified, and additional
 forwardings can be given on the command line. Only the superuser can forward
 privileged ports.',
+        'name' => 'DynamicForward',
         'type' => 'list'
       },
-      'EnableEscapeCommandline',
       {
         'description' => 'Enables the command line option in the B<EscapeChar> menu for interactive
 sessions (default \'~C\' ) . By default, the command line is disabled.',
+        'name' => 'EnableEscapeCommandline',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'EnableSSHKeysign',
       {
         'description' => 'Setting this option to B<yes> in the global client configuration file
 /etc/ssh/ssh_config enables the use of the helper program ssh-keysign8 during
 B<HostbasedAuthentication> The argument must be B<yes> or B<no> (the default).
 This option should be placed in the non-hostspecific section. See ssh-keysign8
 for more information.',
+        'name' => 'EnableSSHKeysign',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -432,16 +455,15 @@ for more information.',
           'yes'
         ]
       },
-      'EscapeChar',
       {
         'description' => 'Sets the escape character (default: \'~\' ) . The escape character can also be
 set on the command line. The argument should be a single character, \'^\'
 followed by a letter, or B<none> to disable the escape character entirely
 (making the connection transparent for binary data).',
+        'name' => 'EscapeChar',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'ExitOnForwardFailure',
       {
         'description' => 'Specifies whether L<ssh(1)> should terminate the connection if it cannot set up
 all requested dynamic, tunnel, local, and remote port forwardings, (e.g. if
@@ -450,6 +472,7 @@ B<ExitOnForwardFailure> does not apply to connections made over port
 forwardings and will not, for example, cause L<ssh(1)> to exit if TCP
 connections to the ultimate forwarding destination fail. The argument must be
 B<yes> or B<no> (the default).',
+        'name' => 'ExitOnForwardFailure',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -458,7 +481,6 @@ B<yes> or B<no> (the default).',
           'yes'
         ]
       },
-      'FingerprintHash',
       {
         'choice' => [
           'md5',
@@ -466,11 +488,11 @@ B<yes> or B<no> (the default).',
         ],
         'description' => 'Specifies the hash algorithm used when displaying key fingerprints. Valid
 options are: B<md5> and B<sha256> (the default).',
+        'name' => 'FingerprintHash',
         'type' => 'leaf',
         'upstream_default' => 'sha256',
         'value_type' => 'enum'
       },
-      'ForkAfterAuthentication',
       {
         'description' => 'Requests B<ssh> to go to background just before command execution. This is
 useful if B<ssh> is going to ask for passwords or passphrases, but the user
@@ -484,6 +506,7 @@ client started with the B<ForkAfterAuthentication> configuration option being
 set to \'\'yes\'\' will wait for all remote port forwards to be successfully
 established before placing itself in the background. The argument to this
 keyword must be B<yes> (same as the -B<f> option) or B<no> (the default).',
+        'name' => 'ForkAfterAuthentication',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -492,7 +515,6 @@ keyword must be B<yes> (same as the -B<f> option) or B<no> (the default).',
           'yes'
         ]
       },
-      'ForwardAgent',
       {
         'description' => 'Specifies whether the connection to the authentication agent (if any) will be
 forwarded to the remote machine. The argument may be B<yes> B<no> (the
@@ -505,6 +527,7 @@ can access the local agent through the forwarded connection. An attacker cannot
 obtain key material from the agent, however they can perform operations on the
 keys that enable them to authenticate using the identities loaded into the
 agent.',
+        'name' => 'ForwardAgent',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -513,7 +536,6 @@ agent.',
           'yes'
         ]
       },
-      'ForwardX11',
       {
         'description' => 'Specifies whether X11 connections will be automatically redirected over the
 secure channel and B<DISPLAY> set. The argument must be B<yes> or B<no> (the
@@ -524,6 +546,7 @@ file permissions on the remote host (for the user\'s X11 authorization database)
 can access the local X11 display through the forwarded connection. An attacker
 may then be able to perform activities such as keystroke monitoring if the
 B<ForwardX11Trusted> option is also enabled.',
+        'name' => 'ForwardX11',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -532,7 +555,6 @@ B<ForwardX11Trusted> option is also enabled.',
           'yes'
         ]
       },
-      'ForwardX11Timeout',
       {
         'description' => 'Specify a timeout for untrusted X11 forwarding using the format described in
 the I<TIME FORMATS> section of sshd_config5. X11 connections received by
@@ -540,10 +562,10 @@ L<ssh(1)> after this time will be refused. Setting B<ForwardX11Timeout> to zero
 will disable the timeout and permit X11 forwarding for the life of the
 connection. The default is to disable untrusted X11 forwarding after twenty
 minutes has elapsed.',
+        'name' => 'ForwardX11Timeout',
         'type' => 'leaf',
         'value_type' => 'integer'
       },
-      'ForwardX11Trusted',
       {
         'description' => 'If this option is set to B<yes> (the Debian-specific default), remote X11
 clients will have full access to the original X11 display.
@@ -556,6 +578,7 @@ refused access after this time.
 
 See the X11 SECURITY extension specification for full details on the
 restrictions imposed on untrusted clients.',
+        'name' => 'ForwardX11Trusted',
         'type' => 'leaf',
         'value_type' => 'boolean',
         'write_as' => [
@@ -563,7 +586,6 @@ restrictions imposed on untrusted clients.',
           'yes'
         ]
       },
-      'GatewayPorts',
       {
         'description' => 'Specifies whether remote hosts are allowed to connect to local forwarded ports.
 By default, L<ssh(1)> binds local port forwardings to the loopback address.
@@ -571,6 +593,7 @@ This prevents other remote hosts from connecting to forwarded ports.
 B<GatewayPorts> can be used to specify that ssh should bind local port
 forwardings to the wildcard address, thus allowing remote hosts to connect to
 forwarded ports. The argument must be B<yes> or B<no> (the default).',
+        'name' => 'GatewayPorts',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -579,19 +602,19 @@ forwarded ports. The argument must be B<yes> or B<no> (the default).',
           'yes'
         ]
       },
-      'GlobalKnownHostsFile',
       {
         'default' => '/etc/ssh/ssh_known_hosts /etc/ssh/ssh_known_hosts2',
         'description' => 'Specifies one or more files to use for the global host key database, separated
 by whitespace. The default is /etc/ssh/ssh_known_hosts
 /etc/ssh/ssh_known_hosts2',
+        'name' => 'GlobalKnownHostsFile',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'GSSAPIAuthentication',
       {
         'description' => 'Specifies whether user authentication based on GSSAPI is allowed. The default
 is B<no>',
+        'name' => 'GSSAPIAuthentication',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -600,17 +623,9 @@ is B<no>',
           'yes'
         ]
       },
-      'GSSAPIClientIdentity',
-      {
-        'description' => 'If set, specifies the GSSAPI client identity that ssh should use when
-connecting to the server. The default is unset, which means that the default
-identity will be used.',
-        'type' => 'leaf',
-        'value_type' => 'uniline'
-      },
-      'GSSAPIDelegateCredentials',
       {
         'description' => 'Forward (delegate) credentials to the server. The default is B<no>',
+        'name' => 'GSSAPIDelegateCredentials',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -619,61 +634,6 @@ identity will be used.',
           'yes'
         ]
       },
-      'GSSAPIKeyExchange',
-      {
-        'description' => 'Specifies whether key exchange based on GSSAPI may be used. When using GSSAPI
-key exchange the server need not have a host key. The default is \'\'no\'\'',
-        'type' => 'leaf',
-        'value_type' => 'uniline'
-      },
-      'GSSAPIRenewalForcesRekey',
-      {
-        'description' => 'If set to \'\'yes\'\' then renewal of the client\'s GSSAPI credentials will force
-the rekeying of the ssh connection. With a compatible server, this will
-delegate the renewed credentials to a session on the server.
-
-Checks are made to ensure that credentials are only propagated when the new
-credentials match the old ones on the originating client and where the
-receiving server still has the old set in its cache.
-
-The default is \'\'no\'\'
-
-For this to work B<GSSAPIKeyExchange> needs to be enabled in the server and
-also used by the client.',
-        'type' => 'leaf',
-        'value_type' => 'uniline'
-      },
-      'GSSAPIServerIdentity',
-      {
-        'description' => 'If set, specifies the GSSAPI server identity that ssh should expect when
-connecting to the server. The default is unset, which means that the expected
-GSSAPI server identity will be determined from the target hostname.',
-        'type' => 'leaf',
-        'value_type' => 'uniline'
-      },
-      'GSSAPITrustDns',
-      {
-        'description' => 'Set to \'\'yes\'\' to indicate that the DNS is trusted to securely canonicalize the
-name of the host being connected to. If \'\'no\'\' the hostname entered on the
-command line will be passed untouched to the GSSAPI library. The default is
-\'\'no\'\'',
-        'type' => 'leaf',
-        'value_type' => 'uniline'
-      },
-      'GSSAPIKexAlgorithms',
-      {
-        'description' => 'The list of key exchange algorithms that are offered for GSSAPI key exchange.
-Possible values are gss-gex-sha1-, gss-group1-sha1-, gss-group14-sha1-,
-gss-group14-sha256-, gss-group16-sha512-, gss-nistp256-sha256-,
-gss-curve25519-sha256-
-
-The default is \'\'gss-group14-sha256-, gss-group16-sha512-,
-gss-nistp256-sha256-, gss-curve25519-sha256-\'\' This option only applies to
-connections using GSSAPI.',
-        'type' => 'leaf',
-        'value_type' => 'uniline'
-      },
-      'HashKnownHosts',
       {
         'description' => 'Indicates that L<ssh(1)> should hash host names and addresses when they are
 added to ~/.ssh/known_hosts These hashed names may be used normally by
@@ -683,6 +643,7 @@ that existing names and addresses in known hosts files will not be converted
 automatically, but may be manually hashed using ssh-keygen1. Use of this option
 may break facilities such as tab-completion that rely on being able to read
 unhashed host names from ~/.ssh/known_hosts',
+        'name' => 'HashKnownHosts',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -691,7 +652,6 @@ unhashed host names from ~/.ssh/known_hosts',
           'yes'
         ]
       },
-      'HostbasedAcceptedAlgorithms',
       {
         'description' => 'Specifies the signature algorithms that will be used for hostbased
 authentication as a comma-separated list of patterns. Alternately if the
@@ -708,9 +668,11 @@ ecdsa-sha2-nistp521-cert-v01@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com,
 sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
 webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
 rsa-sha2-512-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com,
-ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521,
-sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com,
-webauthn-sk-ecdsa-sha2-nistp256@openssh.com, rsa-sha2-512, rsa-sha2-256
+ssh-mldsa44-ed25519-cert, ssh-ed25519, ecdsa-sha2-nistp256,
+ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, sk-ssh-ed25519@openssh.com,
+sk-ecdsa-sha2-nistp256@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp256@openssh.com, rsa-sha2-512, rsa-sha2-256,
+ssh-mldsa44-ed25519
 
 The -B<Q> option of L<ssh(1)> may be used to list supported signature
 algorithms. This was formerly named HostbasedKeyTypes.',
@@ -720,13 +682,14 @@ algorithms. This was formerly named HostbasedKeyTypes.',
             'old' => '- HostbasedKeyTypes'
           }
         },
+        'name' => 'HostbasedAcceptedAlgorithms',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'HostbasedAuthentication',
       {
         'description' => 'Specifies whether to try rhosts based authentication with public key
 authentication. The argument must be B<yes> or B<no> (the default).',
+        'name' => 'HostbasedAuthentication',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -735,7 +698,6 @@ authentication. The argument must be B<yes> or B<no> (the default).',
           'yes'
         ]
       },
-      'HostKeyAlgorithms',
       {
         'description' => 'Specifies the host key signature algorithms that the client wants to use in
 order of preference. Alternately if the specified list begins with a \'+\'
@@ -751,39 +713,39 @@ ecdsa-sha2-nistp521-cert-v01@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com,
 sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
 webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
 rsa-sha2-512-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com,
-ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521,
-sk-ecdsa-sha2-nistp256@openssh.com,
+ssh-mldsa44-ed25519-cert, ssh-ed25519, ecdsa-sha2-nistp256,
+ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, sk-ecdsa-sha2-nistp256@openssh.com,
 webauthn-sk-ecdsa-sha2-nistp256@openssh.comsk-ssh-ed25519@openssh.com,
-rsa-sha2-512, rsa-sha2-256
+rsa-sha2-512, rsa-sha2-256, ssh-mldsa44-ed25519
 
 If hostkeys are known for the destination host then this default is modified to
 prefer their algorithms.
 
 The list of available signature algorithms may also be obtained using Qq ssh -Q
 HostKeyAlgorithms .',
+        'name' => 'HostKeyAlgorithms',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'HostKeyAlias',
       {
         'description' => 'Specifies an alias that should be used instead of the real host name when
 looking up or saving the host key in the host key database files and when
 validating host certificates. This option is useful for tunneling SSH
 connections or for multiple servers running on a single host.',
+        'name' => 'HostKeyAlias',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'Hostname',
       {
         'description' => 'Specifies the real host name to log into. This can be used to specify nicknames
 or abbreviations for hosts. Arguments to B<Hostname> accept the tokens
 described in the I<TOKENS> section. Numeric IP addresses are also permitted
 (both on the command line and in B<Hostname> specifications). The default is
 the name given on the command line.',
+        'name' => 'Hostname',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'IdentitiesOnly',
       {
         'description' => 'Specifies that L<ssh(1)> should only use the configured authentication identity
 and certificate files (either the default files, or those explicitly configured
@@ -792,6 +754,7 @@ ssh-agent1 or a B<PKCS11Provider> or B<SecurityKeyProvider> offers more
 identities. The argument to this keyword must be B<yes> or B<no> (the default).
 This option is intended for situations where ssh-agent offers many different
 identities.',
+        'name' => 'IdentitiesOnly',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -800,7 +763,6 @@ identities.',
           'yes'
         ]
       },
-      'IdentityAgent',
       {
         'description' => 'Specifies the UNIX socket used to communicate with the authentication agent.
 
@@ -815,10 +777,10 @@ socket.
 Arguments to B<IdentityAgent> may use the tilde syntax to refer to a user\'s
 home directory, the tokens described in the I<TOKENS> section and environment
 variables as described in the I<ENVIRONMENT VARIABLES> section.',
+        'name' => 'IdentityAgent',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'IdentityFile',
       {
         'cargo' => {
           'type' => 'leaf',
@@ -835,12 +797,12 @@ Ed25519, authenticator-hosted Ed25519 or RSA authentication identity is read.
 You can also specify a public key file to use the corresponding private key
 that is loaded in ssh-agent1 when the private key file is not present locally.
 The default is ~/.ssh/id_rsa ~/.ssh/id_ecdsa ~/.ssh/id_ecdsa_sk
-~/.ssh/id_ed25519 and ~/.ssh/id_ed25519_sk Additionally, any identities
-represented by the authentication agent will be used for authentication unless
-B<IdentitiesOnly> is set. If no certificates have been explicitly specified by
-B<CertificateFile> L<ssh(1)> will try to load certificate information from the
-filename obtained by appending -cert.pub to the path of a specified
-B<IdentityFile>
+~/.ssh/id_ed25519 ~/.ssh/id_ed25519_sk and ~/.ssh/id_mldsa44_ed25519
+Additionally, any identities represented by the authentication agent will be
+used for authentication unless B<IdentitiesOnly> is set. If no certificates
+have been explicitly specified by B<CertificateFile> L<ssh(1)> will try to load
+certificate information from the filename obtained by appending -cert.pub to
+the path of a specified B<IdentityFile>
 
 Arguments to B<IdentityFile> may use the tilde syntax to refer to a user\'s home
 directory or the tokens described in the I<TOKENS> section. Alternately an
@@ -855,36 +817,19 @@ B<IdentityFile> may be used in conjunction with B<IdentitiesOnly> to select
 which identities in an agent are offered during authentication. B<IdentityFile>
 may also be used in conjunction with B<CertificateFile> in order to provide any
 certificate also needed for authentication with the identity.',
+        'name' => 'IdentityFile',
         'type' => 'list'
       },
-      'IgnoreUnknown',
       {
         'description' => 'Specifies a pattern-list of unknown options to be ignored if they are
 encountered in configuration parsing. This may be used to suppress errors if
 B<ssh_config> contains options that are unrecognised by L<ssh(1)>. It is
 recommended that B<IgnoreUnknown> be listed early in the configuration file as
 it will not be applied to unknown options that appear before it.',
+        'name' => 'IgnoreUnknown',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'Include',
-      {
-        'cargo' => {
-          'type' => 'leaf',
-          'value_type' => 'uniline'
-        },
-        'description' => 'Include the specified configuration file(s). Multiple pathnames may be
-specified and each pathname may contain L<glob(7)> wildcards, tokens as
-described in the I<TOKENS> section, environment variables as described in the
-I<ENVIRONMENT VARIABLES> section and, for user configurations, shell-like \'~\'
-references to user home directories. Wildcards will be expanded and processed
-in lexical order. Files without absolute paths are assumed to be in ~/.ssh if
-included in a user configuration file or /etc/ssh if included from the system
-configuration file. B<Include> directive may appear inside a B<Match> or
-B<Host> block to perform conditional inclusion.',
-        'type' => 'list'
-      },
-      'IPQoS',
       {
         'assert' => {
           '1_or_2' => {
@@ -917,14 +862,15 @@ class unconditionally. If two values are specified, the first is automatically
 selected for interactive sessions and the second for non-interactive sessions.
 The default is B<ef> (Expedited Forwarding) for interactive sessions and
 B<none> (the operating system default) for non-interactive sessions.',
+        'name' => 'IPQoS',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'KbdInteractiveAuthentication',
       {
         'description' => 'Specifies whether to use keyboard-interactive authentication. The argument to
 this keyword must be B<yes> (the default) or B<no>
 B<ChallengeResponseAuthentication> is a deprecated alias for this.',
+        'name' => 'KbdInteractiveAuthentication',
         'type' => 'leaf',
         'upstream_default' => 'yes',
         'value_type' => 'boolean',
@@ -933,7 +879,6 @@ B<ChallengeResponseAuthentication> is a deprecated alias for this.',
           'yes'
         ]
       },
-      'KbdInteractiveDevices',
       {
         'cargo' => {
           'type' => 'leaf',
@@ -944,9 +889,9 @@ Multiple method names must be comma-separated. The default is to use the server
 specified list. The methods available vary depending on what the server
 supports. For an OpenSSH server, it may be zero or more of: B<bsdauth> and
 B<pam>',
+        'name' => 'KbdInteractiveDevices',
         'type' => 'list'
       },
-      'KexAlgorithms',
       {
         'description' => 'Specifies the permitted KEX (Key Exchange) algorithms that will be used and
 their preference order. The selected algorithm will be the first algorithm in
@@ -969,10 +914,10 @@ diffie-hellman-group14-sha256
 
 The list of supported key exchange algorithms may also be obtained using Qq ssh
 -Q kex .',
+        'name' => 'KexAlgorithms',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'KnownHostsCommand',
       {
         'description' => 'Specifies a command to use to obtain a list of host keys, in addition to those
 listed in B<UserKnownHostsFile> and B<GlobalKnownHostsFile> This command is
@@ -985,10 +930,10 @@ of host key algorithms to use, again to obtain the host key for the requested
 host name and, if B<CheckHostIP> is enabled, one more time to obtain the host
 key matching the server\'s address. If the command exits abnormally or returns a
 non-zero exit status then the connection is terminated.',
+        'name' => 'KnownHostsCommand',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'LocalCommand',
       {
         'description' => 'Specifies a command to execute on the local machine after successfully
 connecting to the server. The command string extends to the end of the line,
@@ -999,10 +944,10 @@ The command is run synchronously and does not have access to the session of the
 L<ssh(1)> that spawned it. It should not be used for interactive commands.
 
 This directive is ignored unless B<PermitLocalCommand> has been enabled.',
+        'name' => 'LocalCommand',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'LocalForward',
       {
         'cargo' => {
           'config_class_name' => 'Ssh::PortForward',
@@ -1029,9 +974,9 @@ that the listening port be bound for local use only, while an empty address or
 \'*\' indicates that the port should be available from all interfaces. Unix
 domain socket paths may use the tokens described in the I<TOKENS> section and
 environment variables as described in the I<ENVIRONMENT VARIABLES> section.',
+        'name' => 'LocalForward',
         'type' => 'list'
       },
-      'LogLevel',
       {
         'choice' => [
           'DEBUG',
@@ -1048,11 +993,11 @@ environment variables as described in the I<ENVIRONMENT VARIABLES> section.',
 The possible values are: QUIET, FATAL, ERROR, INFO, VERBOSE, DEBUG, DEBUG1,
 DEBUG2, and DEBUG3. The default is INFO. DEBUG and DEBUG1 are equivalent.
 DEBUG2 and DEBUG3 each specify higher levels of verbose output.',
+        'name' => 'LogLevel',
         'type' => 'leaf',
         'upstream_default' => 'INFO',
         'value_type' => 'enum'
       },
-      'LogVerbose',
       {
         'description' => 'Specify one or more overrides to LogLevel. An override consists of one or more
 pattern lists that matches the source file, function and line number to force
@@ -1062,10 +1007,10 @@ kex.c:*:1000,*:kex_exchange_identification():*, packet.c:*
 would enable detailed logging for line 1000 of kex.c everything in the Fn
 kex_exchange_identification function, and all code in the packet.c file. This
 option is intended for debugging and no overrides are enabled by default.',
+        'name' => 'LogVerbose',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'MACs',
       {
         'description' => 'Specifies the MAC (message authentication code) algorithms
 
@@ -1087,13 +1032,14 @@ hmac-sha1-etm@openssh.com, umac-64@openssh.com, umac-128@openssh.com,
 hmac-sha2-256, hmac-sha2-512, hmac-sha1
 
 The list of available MAC algorithms may also be obtained using Qq ssh -Q mac .',
+        'name' => 'MACs',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'NoHostAuthenticationForLocalhost',
       {
         'description' => 'Disable host authentication for localhost (loopback addresses). The argument to
 this keyword must be B<yes> or B<no> (the default).',
+        'name' => 'NoHostAuthenticationForLocalhost',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -1102,15 +1048,14 @@ this keyword must be B<yes> or B<no> (the default).',
           'yes'
         ]
       },
-      'NumberOfPasswordPrompts',
       {
         'description' => 'Specifies the number of password prompts before giving up. The argument to this
 keyword must be an integer. The default is 3.',
+        'name' => 'NumberOfPasswordPrompts',
         'type' => 'leaf',
         'upstream_default' => '3',
         'value_type' => 'integer'
       },
-      'ObscureKeystrokeTiming',
       {
         'description' => 'Specifies whether L<ssh(1)> should try to obscure inter-keystroke timings from
 passive observers of network traffic. If enabled, then for interactive
@@ -1121,14 +1066,15 @@ specifier of the form B<interval:milliseconds> (e.g. B<interval:80> for 80
 milliseconds). The default is to obscure keystrokes using a 20ms packet
 interval. Note that smaller intervals will result in higher fake keystroke
 packet rates.',
+        'name' => 'ObscureKeystrokeTiming',
         'type' => 'leaf',
         'upstream_default' => 'interval:20',
         'value_type' => 'uniline'
       },
-      'PasswordAuthentication',
       {
         'description' => 'Specifies whether to use password authentication. The argument to this keyword
 must be B<yes> (the default) or B<no>',
+        'name' => 'PasswordAuthentication',
         'type' => 'leaf',
         'upstream_default' => 'yes',
         'value_type' => 'boolean',
@@ -1137,11 +1083,11 @@ must be B<yes> (the default) or B<no>',
           'yes'
         ]
       },
-      'PermitLocalCommand',
       {
         'description' => 'Allow local command execution via the B<LocalCommand> option or using the B<!>
 I<command> escape sequence in L<ssh(1)>. The argument must be B<yes> or B<no>
 (the default).',
+        'name' => 'PermitLocalCommand',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -1150,7 +1096,6 @@ I<command> escape sequence in L<ssh(1)>. The argument must be B<yes> or B<no>
           'yes'
         ]
       },
-      'PermitRemoteOpen',
       {
         'cargo' => {
           'type' => 'leaf',
@@ -1169,24 +1114,24 @@ forwarding requests. An argument of B<none> can be used to prohibit all
 forwarding requests. The wildcard \'*\' can be used for host or port to allow all
 hosts or ports respectively. Otherwise, no pattern matching or address lookups
 are performed on supplied names.',
+        'name' => 'PermitRemoteOpen',
         'type' => 'list'
       },
-      'PKCS11Provider',
       {
         'description' => 'Specifies which PKCS#11 provider to use or B<none> to indicate that no provider
 should be used (the default). The argument to this keyword is a path to the
 PKCS#11 shared library L<ssh(1)> should use to communicate with a PKCS#11 token
 providing keys for user authentication.',
+        'name' => 'PKCS11Provider',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'Port',
       {
         'description' => 'Specifies the port number to connect on the remote host. The default is 22.',
+        'name' => 'Port',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'PreferredAuthentications',
       {
         'cargo' => {
           'type' => 'leaf',
@@ -1204,9 +1149,9 @@ C<keyboard-interactive> or C<password>
 allows a client to prefer one method (e.g. B<keyboard-interactive> over another
 method (e.g. B<password )> The default is: gssapi-with-mic, hostbased,
 publickey, keyboard-interactive, password',
+        'name' => 'PreferredAuthentications',
         'type' => 'list'
       },
-      'ProxyCommand',
       {
         'description' => 'Specifies the command to use to connect to the server. The command string
 extends to the end of the line, and is executed using the user\'s shell \'exec\'
@@ -1219,15 +1164,15 @@ an L<sshd(8)> server running on some machine, or execute B<sshd -i> somewhere.
 Host key management will be done using the B<Hostname> of the host being
 connected (defaulting to the name typed by the user). Setting the command to
 B<none> disables this option entirely. Note that B<CheckHostIP> is not
-available for connects with a proxy command.
+available for connections using a proxy command.
 
 This directive is useful in conjunction with L<nc(1)> and its proxy support.
 For example, the following directive would connect via an HTTP proxy at
 192.0.2.0: ProxyCommand /usr/bin/nc -X connect -x 192.0.2.0:8080 %h %p',
+        'name' => 'ProxyCommand',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'ProxyJump',
       {
         'cargo' => {
           'type' => 'leaf',
@@ -1249,12 +1194,13 @@ Note also that the configuration for the destination host (either supplied via
 the command-line or the configuration file) is not generally applied to jump
 hosts. ~/.ssh/config should be used if specific configuration is required for
 jump hosts.',
+        'name' => 'ProxyJump',
         'type' => 'list'
       },
-      'ProxyUseFdpass',
       {
         'description' => 'Specifies that B<ProxyCommand> will pass a connected file descriptor back to
 L<ssh(1)> instead of continuing to execute and pass data. The default is B<no>',
+        'name' => 'ProxyUseFdpass',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -1263,7 +1209,6 @@ L<ssh(1)> instead of continuing to execute and pass data. The default is B<no>',
           'yes'
         ]
       },
-      'PubkeyAcceptedAlgorithms',
       {
         'description' => 'Specifies the signature algorithms that will be used for public key
 authentication as a comma-separated list of patterns. If the specified list
@@ -1279,9 +1224,11 @@ ecdsa-sha2-nistp521-cert-v01@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com,
 sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
 webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
 rsa-sha2-512-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com,
-ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521,
-sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com,
-webauthn-sk-ecdsa-sha2-nistp256@openssh.com, rsa-sha2-512, rsa-sha2-256
+ssh-mldsa44-ed25519-cert, ssh-ed25519, ecdsa-sha2-nistp256,
+ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, sk-ssh-ed25519@openssh.com,
+sk-ecdsa-sha2-nistp256@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp256@openssh.com, rsa-sha2-512, rsa-sha2-256,
+ssh-mldsa44-ed25519
 
 The list of available signature algorithms may also be obtained using Qq ssh -Q
 PubkeyAcceptedAlgorithms .',
@@ -1291,10 +1238,10 @@ PubkeyAcceptedAlgorithms .',
             'old' => '- PubkeyAcceptedKeyTypes'
           }
         },
+        'name' => 'PubkeyAcceptedAlgorithms',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'PubkeyAuthentication',
       {
         'choice' => [
           'host-bound',
@@ -1307,21 +1254,21 @@ keyword must be B<yes> (the default), B<no> B<unbound> or B<host-bound> The
 final two options enable public key authentication while respectively disabling
 or enabling the OpenSSH host-bound authentication protocol extension required
 for restricted ssh-agent1 forwarding.',
+        'name' => 'PubkeyAuthentication',
         'type' => 'leaf',
         'upstream_default' => 'yes',
         'value_type' => 'enum'
       },
-      'RefuseConnection',
       {
         'description' => 'Allows a connection to be refused by the configuration file. If this option is
 specified, then L<ssh(1)> will terminate immediately before attempting to
 connect to the remote host, display an error message that contains the argument
 to this keyword and return a non-zero exit status. This option may be useful to
 express reminders or warnings to the user via B<ssh_config.>',
+        'name' => 'RefuseConnection',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'RekeyLimit',
       {
         'description' => 'Specifies the maximum amount of data that may be transmitted or received before
 the session key is renegotiated, optionally followed by a maximum amount of
@@ -1333,19 +1280,19 @@ seconds and may use any of the units documented in the TIME FORMATS section of
 sshd_config5. The default value for B<RekeyLimit> is B<default none> which
 means that rekeying is performed after the cipher\'s default amount of data has
 been sent or received and no time based rekeying is done.',
+        'name' => 'RekeyLimit',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'RemoteCommand',
       {
         'description' => 'Specifies a command to execute on the remote machine after successfully
 connecting to the server. The command string extends to the end of the line,
 and is executed with the user\'s shell. Arguments to B<RemoteCommand> accept the
 tokens described in the I<TOKENS> section.',
+        'name' => 'RemoteCommand',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'RemoteForward',
       {
         'cargo' => {
           'config_class_name' => 'Ssh::PortForward',
@@ -1382,9 +1329,9 @@ loopback addresses. If the I<bind_address> is \'*\' or an empty string, then the
 forwarding is requested to listen on all interfaces. Specifying a remote
 I<bind_address> will only succeed if the server\'s B<GatewayPorts> option is
 enabled (see sshd_config5).',
+        'name' => 'RemoteForward',
         'type' => 'list'
       },
-      'RequestTTY',
       {
         'choice' => [
           'auto',
@@ -1397,21 +1344,21 @@ one of: B<no> (never request a TTY), B<yes> (always request a TTY when standard
 input is a TTY), B<force> (always request a TTY) or B<auto> (request a TTY when
 opening a login session). This option mirrors the -B<t> and -B<T> flags for
 L<ssh(1)>.',
+        'name' => 'RequestTTY',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'RequiredRSASize',
       {
         'description' => 'Specifies the minimum RSA key size (in bits) that L<ssh(1)> will accept. User
 authentication keys smaller than this limit will be ignored. Servers that
 present host keys smaller than this limit will cause the connection to be
 terminated. The default is B<1024> bits. Note that this limit may only be
 raised from the default.',
+        'name' => 'RequiredRSASize',
         'type' => 'leaf',
         'upstream_default' => '1024',
         'value_type' => 'integer'
       },
-      'RevokedHostKeys',
       {
         'description' => 'Specifies revoked host public keys. Keys listed in this file will be refused
 for host authentication. Note that if this file does not exist or is not
@@ -1422,10 +1369,10 @@ KRLs, see the KEY REVOCATION LISTS section in ssh-keygen1. Arguments to
 B<RevokedHostKeys> may use the tilde syntax to refer to a user\'s home
 directory, the tokens described in the I<TOKENS> section and environment
 variables as described in the I<ENVIRONMENT VARIABLES> section.',
+        'name' => 'RevokedHostKeys',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'SecurityKeyProvider',
       {
         'description' => 'Specifies a path to a library that will be used when loading any FIDO
 authenticator-hosted keys, overriding the default of using the built-in USB HID
@@ -1433,10 +1380,10 @@ support.
 
 If the specified value begins with a \'$\' character, then it will be treated as
 an environment variable containing the path to the library.',
+        'name' => 'SecurityKeyProvider',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'SendEnv',
       {
         'cargo' => {
           'type' => 'leaf',
@@ -1455,9 +1402,9 @@ See I<PATTERNS> for more information on patterns.
 
 It is possible to clear previously set B<SendEnv> variable names by prefixing
 patterns with - The default is not to send any environment variables.',
+        'name' => 'SendEnv',
         'type' => 'list'
       },
-      'ServerAliveCountMax',
       {
         'description' => 'Sets the number of server alive messages (see below) which may be sent without
 L<ssh(1)> receiving any messages back from the server. If this threshold is
@@ -1472,11 +1419,11 @@ depend on knowing when a connection has become unresponsive.
 The default value is 3. If, for example, B<ServerAliveInterval> (see below) is
 set to 15 and B<ServerAliveCountMax> is left at the default, if the server
 becomes unresponsive, ssh will disconnect after approximately 45 seconds.',
+        'name' => 'ServerAliveCountMax',
         'type' => 'leaf',
         'upstream_default' => '3',
         'value_type' => 'integer'
       },
-      'ServerAliveInterval',
       {
         'description' => 'Sets a timeout interval in seconds after which if no data has been received
 from the server, L<ssh(1)> will send a message through the encrypted channel to
@@ -1484,11 +1431,11 @@ request a response from the server. The default is 0, indicating that these
 messages will not be sent to the server, or 300 if the B<BatchMode> option is
 set (Debian-specific). B<ProtocolKeepAlives> is a Debian-specific compatibility
 alias for this option.',
+        'name' => 'ServerAliveInterval',
         'type' => 'leaf',
         'upstream_default' => '0',
         'value_type' => 'integer'
       },
-      'SessionType',
       {
         'choice' => [
           'default',
@@ -1500,10 +1447,10 @@ or to prevent the execution of a remote command at all. The latter is useful
 for just forwarding ports. The argument to this keyword must be B<none> (same
 as the -B<N> option), B<subsystem> (same as the -B<s> option) or B<default>
 (shell or command execution).',
+        'name' => 'SessionType',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'SetEnv',
       {
         'description' => 'Directly specify one or more environment variables and their contents to be
 sent to the server in the form \'\'NAME=VALUE\'\' Similarly to B<SendEnv> with the
@@ -1512,15 +1459,16 @@ environment variable.
 
 The \'\'VALUE\'\' may use the tokens described in the I<TOKENS> section and
 environment variables as described in the I<ENVIRONMENT VARIABLES> section.',
+        'name' => 'SetEnv',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'StdinNull',
       {
         'description' => 'Redirects stdin from /dev/null (actually, prevents reading from stdin). Either
 this or the equivalent -B<n> option must be used when B<ssh> is run in the
 background. The argument to this keyword must be B<yes> (same as the -B<n>
 option) or B<no> (the default).',
+        'name' => 'StdinNull',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -1529,7 +1477,6 @@ option) or B<no> (the default).',
           'yes'
         ]
       },
-      'StreamLocalBindMask',
       {
         'description' => 'Sets the octal file creation mode mask (umask) used when creating a Unix-domain
 socket file for local or remote port forwarding. This option is only used for
@@ -1538,10 +1485,10 @@ port forwarding to a Unix-domain socket file.
 The default value is 0177, which creates a Unix-domain socket file that is
 readable and writable only by the owner. Note that not all operating systems
 honor the file mode on Unix-domain socket files.',
+        'name' => 'StreamLocalBindMask',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'StreamLocalBindUnlink',
       {
         'description' => 'Specifies whether to remove an existing Unix-domain socket file for local or
 remote port forwarding before creating a new one. If the socket file already
@@ -1550,6 +1497,7 @@ forward the port to the Unix-domain socket file. This option is only used for
 port forwarding to a Unix-domain socket file.
 
 The argument must be B<yes> or B<no> (the default).',
+        'name' => 'StreamLocalBindUnlink',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -1558,7 +1506,6 @@ The argument must be B<yes> or B<no> (the default).',
           'yes'
         ]
       },
-      'StrictHostKeyChecking',
       {
         'choice' => [
           'yes',
@@ -1584,11 +1531,11 @@ be added to the user known host files only after the user has confirmed that is
 what they really want to do, and ssh will refuse to connect to hosts whose host
 key has changed. The host keys of known hosts will be verified automatically in
 all cases.',
+        'name' => 'StrictHostKeyChecking',
         'type' => 'leaf',
         'upstream_default' => 'ask',
         'value_type' => 'enum'
       },
-      'SyslogFacility',
       {
         'choice' => [
           'AUTH',
@@ -1606,42 +1553,43 @@ all cases.',
         'description' => 'Gives the facility code that is used when logging messages from L<ssh(1)>. The
 possible values are: DAEMON, USER, AUTH, LOCAL0, LOCAL1, LOCAL2, LOCAL3,
 LOCAL4, LOCAL5, LOCAL6, LOCAL7. The default is USER.',
+        'name' => 'SyslogFacility',
         'type' => 'leaf',
         'upstream_default' => 'USER',
         'value_type' => 'enum'
       },
-      'TCPKeepAlive',
       {
-        'description' => 'Specifies whether the system should send TCP keepalive messages to the other
-side. If they are sent, death of the connection or crash of one of the machines
-will be properly noticed. This option only uses TCP keepalives (as opposed to
-using ssh level keepalives), so takes a long time to notice when the connection
-dies. As such, you probably want the B<ServerAliveInterval> option as well.
-However, this means that connections will die if the route is down temporarily,
-and some people find it annoying.
-
-The default is B<yes> (to send TCP keepalive messages), and the client will
-notice if the network goes down or the remote host dies. This is important in
-scripts, and many users want it too.
-
-To disable TCP keepalive messages, the value should be set to B<no> See also
-B<ServerAliveInterval> for protocol-level keepalives.',
-        'type' => 'leaf',
-        'upstream_default' => 'yes',
-        'value_type' => 'boolean',
-        'write_as' => [
+        'choice' => [
+          'all',
           'no',
+          'transport',
           'yes'
-        ]
+        ],
+        'description' => 'Specifies whether the system should send keepalive messages on TCP sockets it
+has opened. If they are sent, failure of the connection or crash of one of the
+endpoints may be more promptly detected. However, this means that connections
+may terminate if the connection is suffers a transient disruption.
+
+The argument must be B<transport> to enable TCP keepalive messages on the SSH
+transport connection to the server, B<yes> which is an alias for B<transport>
+B<all> to enable TCP keepalive messages on all sockets opened by L<ssh(1)>,
+including sockets created for X11 or port forwarding, or B<no> to disable TCP
+keepalive messages. The default is B<transport>
+
+See also B<ServerAliveInterval> for a more robust connection failure detection
+mechanism that works at the SSH protocol level.',
+        'name' => 'TCPKeepAlive',
+        'type' => 'leaf',
+        'upstream_default' => 'transport',
+        'value_type' => 'enum'
       },
-      'Tag',
       {
         'description' => 'Specify a configuration tag name that may be later used by a B<Match> directive
 to select a block of configuration.',
+        'name' => 'Tag',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'Tunnel',
       {
         'choice' => [
           'ethernet',
@@ -1653,11 +1601,11 @@ to select a block of configuration.',
 argument must be B<yes> B<point-to-point> (layer 3), B<ethernet> (layer 2), or
 B<no> (the default). Specifying B<yes> requests the default tunnel mode, which
 is B<point-to-point>',
+        'name' => 'Tunnel',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'enum'
       },
-      'TunnelDevice',
       {
         'description' => 'Specifies the L<tun(4)> devices to open on the client (I<local_tun> ) and the
 server (I<remote_tun> )
@@ -1666,11 +1614,11 @@ The argument must be I<local_tun > [: I<remote_tun> ] The devices may be
 specified by numerical ID or the keyword B<any> which uses the next available
 tunnel device. If I<remote_tun> is not specified, it defaults to B<any> The
 default is B<any:any>',
+        'name' => 'TunnelDevice',
         'type' => 'leaf',
         'upstream_default' => 'any:any',
         'value_type' => 'uniline'
       },
-      'UpdateHostKeys',
       {
         'choice' => [
           'ask',
@@ -1700,20 +1648,20 @@ with B<ControlPersist> and will be disabled if it is enabled.
 Presently, only L<sshd(8)> from OpenSSH 6.8 and greater support the Qq
 hostkeys@openssh.com protocol extension used to inform the client of all the
 server\'s hostkeys.',
+        'name' => 'UpdateHostKeys',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'User',
       {
         'description' => 'Specifies the user to log in as. This can be useful when a different user name
 is used on different machines. This saves the trouble of having to remember to
 give the user name on the command line. Arguments to B<User> may use the tokens
 described in the I<TOKENS> section (with the exception of %r and %C) and
 environment variables as described in the I<ENVIRONMENT VARIABLES> section.',
+        'name' => 'User',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'UserKnownHostsFile',
       {
         'cargo' => {
           'type' => 'leaf',
@@ -1725,9 +1673,9 @@ directory, the tokens described in the I<TOKENS> section and environment
 variables as described in the I<ENVIRONMENT VARIABLES> section. A value of
 B<none> causes L<ssh(1)> to ignore any user-specific known hosts files. The
 default is ~/.ssh/known_hosts ~/.ssh/known_hosts2',
+        'name' => 'UserKnownHostsFile',
         'type' => 'list'
       },
-      'VerifyHostKeyDNS',
       {
         'choice' => [
           'ask',
@@ -1743,29 +1691,29 @@ new host keys according to the B<StrictHostKeyChecking> option. The default is
 B<no>
 
 See also I<VERIFYING HOST KEYS> in L<ssh(1)>.',
+        'name' => 'VerifyHostKeyDNS',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'enum'
       },
-      'VersionAddendum',
       {
         'description' => 'Optionally specifies additional text to append to the SSH protocol banner sent
 by the client upon connection. The default is B<none>',
+        'name' => 'VersionAddendum',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'VisualHostKey',
       {
         'description' => 'If this flag is set to B<yes> an ASCII art representation of the remote host
 key fingerprint is printed in addition to the fingerprint string at login and
 for unknown host keys. If this flag is set to B<no> (the default), no
 fingerprint strings are printed at login and only the fingerprint string will
 be printed for unknown host keys.',
+        'name' => 'VisualHostKey',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'uniline'
       },
-      'WarnWeakCrypto',
       {
         'description' => 'controls whether the user is warned when the cryptographic algorithms
 negotiated for the connection are weak or otherwise recommended against.
@@ -1773,49 +1721,48 @@ Warnings may be disabled by turning off a specific warning or by disabling all
 warnings. Warnings about connections that don\'t use a post-quantum key exchange
 may be disabled using the B<no-pq-kex> flag. B<no> will disable all warnings.
 The default, equivalent to B<yes> is to enable all warnings.',
+        'name' => 'WarnWeakCrypto',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'XAuthLocation',
       {
         'description' => 'Specifies the full pathname of the L<xauth(1)> program. The default is
 /usr/bin/xauth',
+        'name' => 'XAuthLocation',
         'type' => 'leaf',
         'upstream_default' => '/usr/bin/xauth',
         'value_type' => 'uniline'
       },
-      'FallBackToRsh',
       {
         'description' => 'This parameter is now ignored by Ssh',
-        'status' => 'deprecated',
+        'name' => 'FallBackToRsh',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'HostbasedKeyTypes',
       {
-        'description' => 'This parameter is now ignored by Ssh',
-        'status' => 'deprecated',
-        'type' => 'leaf',
-        'value_type' => 'uniline'
+        'alias' => 'FallBackToRsh',
+        'name' => 'HostbasedKeyTypes'
       },
-      'PubkeyAcceptedKeyTypes',
       {
-        'description' => 'This parameter is now ignored by Ssh',
-        'status' => 'deprecated',
-        'type' => 'leaf',
-        'value_type' => 'uniline'
+        'alias' => 'FallBackToRsh',
+        'name' => 'PubkeyAcceptedKeyTypes'
       },
-      'UseRsh',
       {
-        'description' => 'This parameter is now ignored by Ssh',
-        'status' => 'deprecated',
-        'type' => 'leaf',
-        'value_type' => 'uniline'
+        'alias' => 'FallBackToRsh',
+        'name' => 'UseRsh'
       }
     ],
-    'generated_by' => 'parse-man.pl from ssh_system  10.3p1 doc',
+    'generated_by' => 'parse-man.pl from ssh_system  10.6p2 doc',
     'license' => 'LGPL2',
-    'name' => 'Ssh::HostElement'
+    'name' => 'Ssh::HostElement',
+    'status' => {
+      'deprecated' => [
+        'FallBackToRsh',
+        'HostbasedKeyTypes',
+        'PubkeyAcceptedKeyTypes',
+        'UseRsh'
+      ]
+    }
   }
 ]
 ;
